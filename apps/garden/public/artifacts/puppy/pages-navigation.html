@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Retrouver une page dans Pages — la navigation expliquée</title>
+<style>
+:root{
+  color-scheme: dark;
+  --page:#070706; --panel:#100f0d; --card:#151411; --line:#27241f; --text:#f2f0eb; --muted:#928c80; --faint:#5f5a51;
+  --acc:#c6f135; --amber:#f5a524; --red:#ef4444; --blue:#8fa8ff; --vio:#c09bff; --teal:#4fd1c5; --off:#2c2924; --on-acc:#0b0d06;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"Berkeley Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){ :root{ color-scheme: dark; } }
+@media (prefers-color-scheme: light){
+  :root{
+    color-scheme: light;
+    --page:#f4f3f0; --panel:#ffffff; --card:#fbfaf7; --line:#e1ddd5; --text:#17150f; --muted:#625c50; --faint:#8b8578;
+    --acc:#4f7300; --amber:#a65f00; --red:#c8352b; --blue:#3b5bd6; --vio:#7a49d1; --teal:#0b7a70; --off:#e9e5dd; --on-acc:#ffffff;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-snap-type:y proximity;scroll-behavior:smooth;background:var(--page)}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
+.scene{min-height:100dvh;scroll-snap-align:start;display:grid;align-content:center;padding:64px max(16px,6vw) 84px;overflow:hidden;min-width:0}
+.scene>*{min-width:0}
+.eyebrow{font:500 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--acc);margin:0 0 16px}
+h1,h2{margin:0;font-weight:500;letter-spacing:-.025em;text-wrap:balance;font-family:var(--mono)}
+h1{font-size:clamp(34px,7vw,100px);line-height:.98;letter-spacing:-.04em}
+h2{font-size:clamp(26px,4vw,54px);line-height:1.05;max-width:22ch}
+.lede{margin:20px 0 0;font-size:clamp(16px,1.5vw,20px);line-height:1.5;color:var(--muted);max-width:60ch;font-weight:300}
+.lede b{color:var(--text);font-weight:500}
+.note{margin-top:14px;font:12px var(--mono);color:var(--faint);max-width:90ch}
+a{color:var(--acc)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.rv{opacity:0;translate:0 16px;transition:opacity .8s cubic-bezier(.2,.7,.2,1),translate .9s cubic-bezier(.2,.7,.2,1)}
+.scene.on .rv{opacity:1;translate:0 0}
+.scene.on .d1{transition-delay:.12s}.scene.on .d2{transition-delay:.24s}.scene.on .d3{transition-delay:.36s}.scene.on .d4{transition-delay:.48s}.scene.on .d5{transition-delay:.6s}
+.nojs .rv{opacity:1;translate:none}
+.progress{position:fixed;top:0;left:0;height:2px;background:var(--acc);width:0;z-index:20;transition:width .5s}
+.hud{position:fixed;right:16px;bottom:14px;z-index:20;display:flex;gap:10px;align-items:center;font:12px var(--mono);color:var(--faint)}
+.hud b{color:var(--text);font-weight:500}
+.hud button{all:unset;cursor:pointer;width:30px;height:30px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;color:var(--muted);background:var(--panel)}
+.hud button:hover,.hud button:focus-visible{color:var(--acc);border-color:var(--acc)}
+.badge{display:inline-block;font:10px var(--mono);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:1px 7px;white-space:nowrap}
+.badge.hand{border-color:var(--amber);color:var(--amber)}
+.badge.calc{border-color:var(--blue);color:var(--blue)}
+
+/* 1 — trajet */
+.map{margin-top:26px;max-width:960px;width:100%}
+.map svg{width:100%;height:auto;display:block}
+.map .bx{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
+.map .bx.a{stroke:var(--acc)} .map .bx.i{stroke:var(--vio)} .map .bx.t{stroke:var(--blue);stroke-dasharray:5 4}
+.map .ln{stroke:var(--faint);stroke-width:1.5;fill:none} .map .ln.d{stroke-dasharray:4 4}
+.map text{font:500 12px var(--mono);fill:var(--text)} .map text.s{font:11px var(--mono);fill:var(--muted)}
+.map .arw{fill:var(--faint)}
+.steps{margin-top:22px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:1180px}
+.st{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.st .n{font:11px var(--mono);color:var(--faint);letter-spacing:.1em}
+.st .t{font:500 16px var(--mono);line-height:1.2}
+.st .d{font-size:13.5px;color:var(--muted);line-height:1.45}
+.st .d b{color:var(--text);font-weight:500}
+/* 2 — propriétés */
+.five{margin-top:24px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;max-width:1240px}
+.pp{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0;border-top:3px solid var(--line)}
+.pp.hand{border-top-color:var(--amber)} .pp.calc{border-top-color:var(--blue)}
+.pp .t{font:500 16px var(--mono);line-height:1.2}
+.pp .d{font-size:12.5px;color:var(--muted);line-height:1.45}
+.pp .dep{margin-top:auto;font:11px var(--mono);color:var(--faint);border-top:1px solid var(--line);padding-top:6px;line-height:1.4}
+.pp .dep b{color:var(--text);font-weight:500}
+.rules{margin-top:12px;display:grid;gap:6px;max-width:1240px;font-size:13.5px;color:var(--muted);line-height:1.45}
+.rules div{border-left:2px solid var(--amber);padding-left:10px}
+.rules b{color:var(--text);font-weight:500}
+.ex{margin-top:18px;max-width:1240px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tabs button,.cs button{all:unset;cursor:pointer;font:12px var(--mono);border:1px solid var(--line);border-radius:999px;padding:4px 11px;color:var(--muted);background:var(--panel);max-width:100%}
+.tabs button[aria-pressed=true],.cs button[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.tabs button:hover,.cs button:hover{color:var(--text)}
+.ex .ttl{font:500 16px var(--mono);margin-bottom:8px}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:4px 12px;align-items:baseline;border-top:1px solid var(--line);padding:7px 0;font-size:14px}
+.row .k{font:12px var(--mono);color:var(--muted);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.row .v{min-width:0;line-height:1.5}
+.chip{display:inline-block;font:12px var(--mono);border:1px solid var(--line);border-radius:999px;padding:1px 9px;margin:0 4px 4px 0;background:var(--panel)}
+.nav2{display:flex;flex-wrap:wrap;gap:6px 14px}
+.sep{color:var(--faint)}
+/* 3 — ordre */
+.bands{margin-top:22px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;max-width:1180px}
+.bd{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:10px;padding:10px 12px;min-width:0}
+.bd b{display:block;font:500 18px var(--mono);color:var(--c)}
+.bd span{font-size:12.5px;color:var(--muted);line-height:1.35}
+.bd.t1{--c:var(--acc)}.bd.t2{--c:var(--blue)}.bd.t3{--c:var(--vio)}.bd.t4{--c:var(--amber)}.bd.t5{--c:var(--teal)}.bd.t9{--c:var(--faint)}
+.cs{margin-top:20px;display:flex;flex-wrap:wrap;gap:6px;max-width:1180px}
+.path{margin-top:12px;max-width:1180px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 14px;min-width:0}
+.ph{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.pr{display:grid;grid-template-columns:62px minmax(0,1fr);gap:2px 10px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.35}
+.pr:last-child{border-bottom:0}
+.pr .o{font:500 12px var(--mono);color:var(--c);font-variant-numeric:tabular-nums}
+.pr .ty{display:block;font:11px var(--mono);color:var(--faint)}
+.pr.t1{--c:var(--acc)}.pr.t2{--c:var(--blue)}.pr.t3{--c:var(--vio)}.pr.t4{--c:var(--amber)}.pr.t5{--c:var(--teal)}.pr.t9{--c:var(--faint)}
+.pr a{color:var(--text);text-decoration-color:var(--faint)}
+.pr a:hover{color:var(--acc)}
+.pr.home{--c:var(--acc);background:color-mix(in srgb,var(--acc) 6%,transparent)}
+.scroller{max-height:46vh;overflow:auto;overflow-x:hidden}
+/* 4 — flux */
+.idx{margin-top:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;max-width:1180px}
+.ix{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--vio);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.ix .g{font:500 22px var(--mono);color:var(--vio)}
+.ix .t{font:500 15px var(--mono);line-height:1.25}
+.ix .t a{color:var(--text);text-decoration-color:var(--faint)}
+.ix .t a:hover{color:var(--acc)}
+.ix .c{font:12px var(--mono);color:var(--muted)}
+/* 5 — recettes */
+.rec{margin-top:24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:1180px}
+.rc{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.rc .q{font:12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.rc .t{font:500 18px var(--mono);line-height:1.2}
+.rc ol{margin:0;padding-left:20px;color:var(--muted);font-size:14px;line-height:1.55}
+.rc li b{color:var(--text);font-weight:500}
+/* 6 — changé */
+.ba{margin-top:24px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:1180px}
+.bg{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.bg .k{font:11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.bg .v{font:500 30px var(--mono);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.bg .v s{color:var(--faint);text-decoration:none;font-size:.7em}
+.bg .v em{font-style:normal;color:var(--acc)}
+.bg .d{font-size:12.5px;color:var(--muted);line-height:1.4}
+.links{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px;max-width:1180px}
+.links a{font:13px var(--mono);border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:7px 14px;text-decoration:none}
+.links a:hover,.links a:focus-visible{border-color:var(--acc);color:var(--acc)}
+.links a.main{border-color:var(--acc);color:var(--acc)}
+.motto{margin:26px 0 0;font:400 clamp(18px,2.2vw,28px)/1.3 var(--mono);letter-spacing:-.02em;max-width:40ch}
+.motto b{color:var(--acc);font-weight:500}
+@media (max-width: 1000px){
+  html{scroll-snap-type:none}
+  .steps,.ba{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .five{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bands{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .rec{grid-template-columns:1fr}
+}
+@media (max-width: 560px){
+  .steps,.ba,.five{grid-template-columns:1fr}
+  .row{grid-template-columns:1fr}
+  .pr{grid-template-columns:52px minmax(0,1fr)}
+  .scene{padding:56px 16px 80px}
+}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} .rv{transition:none;opacity:1;translate:none} }
+</style>
+<!--garden-theme:start-->
+<script>
+(function(){
+  var q = null; try { q = new URLSearchParams(location.search).get("theme"); } catch (e) {}
+  var h = location.hostname || "";
+  // 2026-10-13 (Mo : « Set light theme default ») : clair partout par défaut, garden compris ;
+  // ?theme=dark force le sombre. L'hôte n'est plus lu (gardé pour un retour éventuel à la règle par hôte).
+  var dark = (q === "dark" || q === "light") ? q === "dark" : false;
+  var want = dark ? "dark" : "light";
+  document.documentElement.setAttribute("data-garden-theme", want);
+  var RX = /\(\s*prefers-color-scheme\s*:\s*(dark|light)\s*\)/gi;
+  function rewrite(text){
+    return text.split(",").map(function(item){
+      var off = false;
+      var out = item.replace(RX, function(_, m){ if (m.toLowerCase() !== want) off = true; return "(min-width:0px)"; });
+      return off ? "not all" : out.trim();
+    }).join(", ");
+  }
+  function fix(rules){
+    for (var i = 0; i < rules.length; i++){
+      var r = rules[i];
+      if (r.media && r.media.mediaText && /prefers-color-scheme/i.test(r.media.mediaText)) r.media.mediaText = rewrite(r.media.mediaText);
+      if (r.cssRules) fix(r.cssRules);
+    }
+  }
+  var done = new WeakSet();
+  function all(){
+    for (var i = 0; i < document.styleSheets.length; i++){
+      var sh = document.styleSheets[i]; if (done.has(sh)) continue;
+      try { fix(sh.cssRules); done.add(sh); } catch (e) {}
+    }
+  }
+  var mm = window.matchMedia && window.matchMedia.bind(window);
+  if (mm) window.matchMedia = function(query){
+    var m = /prefers-color-scheme\s*:\s*(dark|light)/i.exec(query || "");
+    if (!m) return mm(query);
+    return { matches: m[1].toLowerCase() === want, media: query, onchange: null,
+      addListener: function(){}, removeListener: function(){}, addEventListener: function(){},
+      removeEventListener: function(){}, dispatchEvent: function(){ return false; } };
+  };
+  all();
+  document.addEventListener("DOMContentLoaded", all);
+  window.addEventListener("load", all);
+})();
+</script>
+<!--garden-theme:end-->
+</head>
+<body class="nojs">
+<div class="progress" id="progress"></div>
+<div class="hud"><button id="prev" aria-label="Scène précédente">↑</button><span><b id="cur">01</b> / <span id="tot">06</span></span><button id="next" aria-label="Scène suivante">↓</button></div>
+<main>
+
+<section class="scene" id="o0" aria-label="Retrouver une page">
+  <p class="eyebrow rv">01 · Retrouver une page</p>
+  <h1 class="rv d1">Où est cette page ?</h1>
+  <p class="lede rv d2">Dans Pages, <b>on ne cherche pas, on suit un chemin</b>. Chaque page appartient à un centre. On part de l'accueil du centre, on avance de page en page, et on passe par un index quand la liste est un flux.</p>
+  <div class="map rv d3">
+    <svg viewBox="0 0 760 190" role="img" aria-label="Le trajet : accueil du centre, puis pages du parcours reliées par précédent et suivant, un index qui regroupe un flux, et le Hub qui mène à une étiquette Compass.">
+      <defs><marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path class="arw" d="M0 0L8 4L0 8z"/></marker></defs>
+      <rect class="bx a" x="8" y="20" width="150" height="54" rx="10"/><text x="83" y="44" text-anchor="middle">Accueil du centre</text><text class="s" x="83" y="62" text-anchor="middle">par où commencer</text>
+      <rect class="bx" x="214" y="20" width="110" height="54" rx="10"/><text x="269" y="44" text-anchor="middle">Page A</text><text class="s" x="269" y="62" text-anchor="middle">Ordre 200</text>
+      <rect class="bx" x="380" y="20" width="110" height="54" rx="10"/><text x="435" y="44" text-anchor="middle">Page B</text><text class="s" x="435" y="62" text-anchor="middle">Ordre 210</text>
+      <rect class="bx" x="546" y="20" width="110" height="54" rx="10"/><text x="601" y="44" text-anchor="middle">Page C</text><text class="s" x="601" y="62" text-anchor="middle">Ordre 220</text>
+      <path class="ln" d="M158 47H212" marker-end="url(#ah)"/>
+      <path class="ln" d="M324 47H378" marker-end="url(#ah)"/><path class="ln" d="M380 40H326" marker-end="url(#ah)"/>
+      <path class="ln" d="M490 47H544" marker-end="url(#ah)"/><path class="ln" d="M546 40H492" marker-end="url(#ah)"/>
+      <text class="s" x="351" y="14" text-anchor="middle">◁ ▷</text><text class="s" x="517" y="14" text-anchor="middle">◁ ▷</text>
+      <rect class="bx i" x="380" y="112" width="150" height="54" rx="10"/><text x="455" y="136" text-anchor="middle">Page index</text><text class="s" x="455" y="154" text-anchor="middle">dans le parcours</text>
+      <path class="ln" d="M435 74V110" marker-end="url(#ah)"/>
+      <rect class="bx" x="590" y="112" width="162" height="54" rx="10" stroke-dasharray="2 4"/><text x="671" y="136" text-anchor="middle">Le flux</text><text class="s" x="671" y="154" text-anchor="middle">sans Ordre</text>
+      <path class="ln d" d="M530 139H588" marker-end="url(#ah)"/>
+      <rect class="bx t" x="168" y="112" width="170" height="54" rx="10"/><text x="253" y="136" text-anchor="middle">Étiquette Compass</text><text class="s" x="253" y="154" text-anchor="middle">via Hub</text>
+      <path class="ln d" d="M269 74V110" marker-end="url(#ah)"/>
+    </svg>
+  </div>
+  <div class="steps" id="trajet"></div>
+  <p class="note rv d5">Relevé API Notion du 02/11/2026 à 15 h.</p>
+</section>
+
+<section class="scene" id="o1" aria-label="Les cinq propriétés">
+  <p class="eyebrow rv">02 · Les cinq propriétés</p>
+  <h2 class="rv d1">Deux à remplir, trois qui se calculent.</h2>
+  <p class="lede rv d2">Vous écrivez <b>Centre principal</b> et <b>Ordre</b>. Notion calcule le reste.</p>
+  <div class="five" id="five"></div>
+  <div class="rules rv d4">
+    <div><b>Sans Centre principal</b>, il n'y a ni Accueil du centre ni Navigation.</div>
+    <div><b>Sans Ordre</b>, il n'y a pas de Navigation : la page est hors parcours.</div>
+    <div><b>Deux pages au même Ordre</b> dans le même centre : l'une des deux saute dans la Navigation.</div>
+  </div>
+  <div class="ex rv d5">
+    <div class="tabs" id="extabs" role="group" aria-label="Choisir un exemple"></div>
+    <div id="exbody"></div>
+  </div>
+  <p class="note rv d5">En prime, <b>Fil (calc)</b> : un fil d'Ariane « Accueil du centre › Centre › page ». Valeurs lues sur les vraies pages le 02/11/2026.</p>
+</section>
+
+<section class="scene" id="o2" aria-label="L'Ordre">
+  <p class="eyebrow rv">03 · L'Ordre</p>
+  <h2 class="rv d1">Un rang de lecture, par tranches.</h2>
+  <p class="lede rv d2">L'Ordre est un nombre, rempli à la main. Il se lit <b>dans un centre</b>. On avance de 10 en 10, ou de 5 quand une tranche est dense. <b>Un Ordre vide : la page est hors parcours.</b></p>
+  <div class="bands rv d3" id="bands"></div>
+  <div class="cs rv d4" id="cs" role="group" aria-label="Choisir un centre"></div>
+  <div class="path rv d5" id="path"></div>
+</section>
+
+<section class="scene" id="o3" aria-label="Lecture ou flux">
+  <p class="eyebrow rv">04 · Lecture ou flux</p>
+  <h2 class="rv d1">Un flux se retrouve par son index.</h2>
+  <p class="lede rv d2">Les digests, décisions, séances, planches, fiches outil et binômes d'atelier <b>n'ont pas d'Ordre</b>. Ils portent leur centre. Une <b>page index</b> les regroupe, et elle, elle est dans le parcours.</p>
+  <div class="idx" id="idx"></div>
+  <p class="note rv d4">Lecture contre flux : on lit un parcours de page en page ; on ouvre un flux par son index.</p>
+</section>
+
+<section class="scene" id="o4" aria-label="Je cherche, je fais">
+  <p class="eyebrow rv">05 · Je cherche… je fais…</p>
+  <h2 class="rv d1">Quatre recettes.</h2>
+  <div class="rec" id="rec"></div>
+</section>
+
+<section class="scene" id="o5" aria-label="Ce qui a changé le 02/11">
+  <p class="eyebrow rv">06 · Ce qui a changé le 02/11</p>
+  <h2 class="rv d1">Un audit, puis un état propre.</h2>
+  <p class="lede rv d2">Le 02/11/2026, <b>90 pages ont été corrigées</b> et <b>3 index créés</b>. Cette page décrit l'état corrigé.</p>
+  <div class="ba" id="ba"></div>
+  <div class="links rv d4" id="links"></div>
+  <p class="motto rv d5">Un centre, <b>un rang</b>, et la page d'après est à un clic.</p>
+  <p class="note rv d5">Relevé API Notion du 02/11/2026 à 15 h. Les liens s'ouvrent dans un nouvel onglet.</p>
+</section>
+
+</main>
+<script>
+const __DATA__ = {
+ "releve": "2026-11-02T15:00",
+ "base": "https://app.notion.com/p/",
+ "trajet": [
+  {"t":"Partir de l'accueil du centre","d":"Chaque centre a une page d'accueil, « par où commencer ». Sur n'importe quelle page, <b>Accueil du centre</b> y mène."},
+  {"t":"Avancer avec ◁ ▷","d":"<b>Navigation</b> donne la page précédente et la suivante, dans le centre, selon l'Ordre. « début » et « fin » marquent les bornes."},
+  {"t":"Passer par un index","d":"Pour un flux (digests, décisions, séances…), on ouvre la <b>page index</b>. Elle est dans le parcours."},
+  {"t":"Rejoindre une étiquette","d":"<b>Hub</b> affiche les noms des étiquettes Compass de la page. On y trouve le type, les sujets, les outils."}
+ ],
+ "five": [
+  {"n":"Centre principal","h":true,"t":"Relation vers une seule étiquette Compass","d":"Le centre qui porte la page. C'est le point de retour.","dep":"Ne dépend de rien. À remplir à la main."},
+  {"n":"Ordre","h":true,"t":"Nombre","d":"Le rang de lecture dans le centre. Vide : hors parcours.","dep":"Se lit <b>dans</b> le Centre principal."},
+  {"n":"Hub","h":false,"t":"Calculé","d":"Les noms des étiquettes Compass de la page.","dep":"Dépend des <b>étiquettes Compass</b>."},
+  {"n":"Accueil du centre","h":false,"t":"Calculé","d":"Suit Centre principal jusqu'à l'Accueil de l'étiquette : un lien vers la page d'accueil.","dep":"Dépend de <b>Centre principal</b>."},
+  {"n":"Navigation","h":false,"t":"Calculé","d":"« ◁ page précédente · page suivante ▷ ». Mentions cliquables, vide hors parcours.","dep":"Dépend de <b>Centre principal</b> et de <b>Ordre</b>."}
+ ],
+ "exemples": [
+  {"id":"comites","titre":"Comités du Lab — séances","centre":"Lab","ordre":450,"hub":["Répertoire","Lab","Comité Lab suivi"],"prev":440,"next":455,"url":"40c0fcf38494816cb786de5e7b22a9e0"},
+  {"id":"cbd","titre":"Compliant by Design : arrêter de chercher les preuves dans les tiroirs","centre":"Lab","ordre":250,"hub":["Article","Compliant by Design"],"prev":240,"next":253,"url":"86dcc81744a8452e9da68a86e676018f"}
+ ],
+ "tranches": [
+  {"c":1,"n":"100","t":"Entrées","d":"Accueil, premiers pas."},
+  {"c":2,"n":"200","t":"Comprendre","d":"Le système, les principes."},
+  {"c":3,"n":"300","t":"Rôles","d":"Prendre un rôle."},
+  {"c":4,"n":"400","t":"Cadrages","d":"Proposer, décider."},
+  {"c":5,"n":"500","t":"Relevés et opérations","d":"Ce qui a été mesuré ou fait."},
+  {"c":9,"n":"900","t":"Supports perso","d":"Les supports personnels."}
+ ],
+ "centres": [{"n":"Codex","a":["Codex — par où commencer","3f90fcf3849481ef824ff7248e6d26cc",100],"p":55,"h":54,"r":[[300,"Créer une cover Codex","Skill","3f10fcf38494818f9ef0d94f6a3457be"]]},{"n":"Vault","a":["Le coffre Bitwarden de Digital Africa — par où commencer","3ef0fcf38494813e84dbe05864f2e129",100],"p":15,"h":0,"r":[[210,"Une clé, un coffre, une cérémonie — Bitwarden","Article","3ef0fcf384948174a2afcb5ec083ecd5"],[220,"Bitwarden","Outil SaaS","3ea0fcf38494810394a1e2953abb97bb"],[300,"Activer la double authentification Bitwarden — Google Authenticator","Checklist","3ef0fcf3849481fd898fedf3ee42cdaf"],[410,"Bitwarden piloté depuis Notion — guide pour l'équipe admin et la cybersécurité","Cadrage","3eb0fcf38494811eb1cbeb1173e5105e"],[420,"Séance unique — 2FA de Stéphane et remise de la clé Pennylane","Cadrage","3ef0fcf3849481038fd0d7d98aa7dac4"],[430,"Due Diligence — délégation Google Workspace pour l’envoi d’emails","Quest","3f30fcf384948046ad83dff582a31cb4"],[510,"Checklist Bitwarden","Checklist","3ea0fcf38494814faafaf21ae59cb184"],[520,"Rapport d'opération — Préparation du coffre Bitwarden Digital-Africa — 04/10/2026","Rapport d'opération","3ef0fcf38494816cb3abc85b9703f5c5"],[525,"Audit — privilèges gcloud de Claude Code — 05/10/2026","Audit","3f00fcf3849481a2a8e3ea27a6995854"],[530,"Process d'accès — Pennylane","Process d'accès","3ea0fcf3849481d3906fc16fad2782d4"],[540,"Process d'accès — DocuSign","Process d'accès","3ea0fcf38494816783cbe41707e1a397"],[550,"Process d'accès — Spendesk","Process d'accès","3ea0fcf3849481ed8fa3f7168b479bb4"],[560,"Process d'accès — Visible","Process d'accès","3ea0fcf3849481faa331ef0ccca37872"],[565,"Docusign — séance d'intégration IAM (pour Grégoire)","","3fe0fcf38494818d9be6e5c2713c6016"],[570,"Cérémonie d'échange des secrets — Pennylane · DocuSign · Spendesk — 02/11/2026","","40c0fcf3849481b58eabff06a583f296"]]},{"n":"Control Centers","a":["Control Centers — navigation","418209138e3d4e5aadc017e41730515e",100],"p":3,"h":0,"r":[[110,"Bee Network · Forms Control Center","Documentation Center","3cd0fcf384948098a689e44eb434ff37"],[120,"Bee Network · Control Center","Documentation Center","3d60fcf38494814984a7c0b586460bff"],[130,"Control Centers — par où commencer","Article","3ed0fcf384948120a99bd3bac381bee5"]]},{"n":"Digital Africa","a":["Digital Africa — par où commencer","3ed0fcf38494810a8670cce9ac75b362",110],"p":76,"h":39,"r":[[200,"Pages et Compass, mode d'emploi","Article","3ef0fcf3849481898902d73f282d5d5a"],[205,"Créer une page dans Pages","Skill","3ef0fcf38494811cb9afe00691d87363"],[210,"Audit des process, expliqué simplement (1/2) — les étagères","Article","3e30fcf38494812c9d53eb2e158eedfc"],[220,"Audit des process, expliqué simplement (2/2) — les livres","Article","3e30fcf3849481678327e56b49b71249"],[230,"Icônes de Pages et Compass","Répertoire","3ef0fcf3849481deac87f05ee4405771"],[240,"Notion Skills : une procédure pour une tâche, des instructions pour la voix","Article","ea8a03e488e84ce08c2f4e61c67b7f2d"],[250,"Cartographie des process — journal et arbitrages","Documentation Center","feb60ed128784556a224c39d0e1befb2"],[260,"Piloter le DA Weekly","Documentation Center","facb4a6e8c4a4cd49866a2465e72bea5"],[265,"Répertoire startups — DA Weekly","Répertoire","54c384d218be48bab1037ddb66d7251b"],[270,"Gouvernance des Outils","Documentation Center","3a60fcf38494808bafc7f0b7fcadbac0"],[280,"Guide UI Notion : comprendre la création de vues","Article","4094de339b654ba8bf74d4128a962143"],[340,"Organisation — qui fait quoi","Registre","4070fcf3849481f69c1ae520d5b6964c"],[350,"Organisation — ce que la RH tient","Article","4080fcf384948151bd52e0bb704b9efb"],[400,"Cadrages — cockpit","Article","c7998e02aa644c3089eafc4a137505f9"],[420,"Collaboration avec Sabri — mail de suivi et contreparties à proposer","Cadrage","4010fcf3849481a6aaecdaf97178260a"],[430,"Cartographie des process — Protocole d’expérimentation et échantillon","Cadrage","4060fcf384948174be54c2eed1b510b2"],[435,"Demande de connexion Google Drive au workspace","Cadrage","7a33d25836b1493bb2200ef2f6f23e3d"],[440,"Partage du suivi fundraising à Françoise Lombard — synthèse de #window — 21/10/2026","Cadrage","153a47566be04af8905fca574235746e"],[450,"Décisions dans Pages — guide de l'intégration","Documentation Center","3f90fcf384948194a9ebcadd9569ea65"],[455,"Décisions · Cockpit","Documentation Center","3f90fcf3849481f3a8c3fc4e08597542"],[500,"Pilotage Process DA","Brainstorm","3db0fcf3849480178caec3e6d8f82faa"],[510,"Audit - Partie 1 - Macro","Audit","3e30fcf3849480049e77e232624a4f91"],[520,"Audit - Partie 2 - Micro","Audit","3e30fcf3849481b18f0ac0b2797d99bf"],[530,"Rapport d'opération — Vérification du domaine digital-africa.co dans Notion — 20/10/2026","Rapport d'opération","4030fcf3849481a1bcf1e2609661939b"],[535,"Audit — usage de Google Drive (dossier OPERATIONS) — 27/10/2026","Audit","4060fcf3849481a5b443fc8678c20e6b"],[540,"Compass 2.4 : Registre · Organisation — 28/10/2026","Note de version","4070fcf3849481359d8cf4ec9be5eda6"],[545,"Compass 2.5 : Note de version — 28/10/2026","Note de version","4070fcf3849481d39f35e1fac3b9735c"],[550,"Migration de arbitrage dans Pages","","3f90fcf3849480e3a261e998da1801bc"],[555,"Opération — Élargir et clarifier le périmètre du TYPE Ateliers","Opération","e16dea0a90fb4b50bdb9cbc78f322b03"],[560,"Opération — Clarifier les liens entre pages hors dépendances bloquantes","Opération","433d80f5b11245499cfe553d4ceccccb"],[565,"Constater l’absence du Compass Notetaker","Opération","d698d91d19a34283843ae5fb3d3d08d0"],[570,"Rapport d'opération — Status « En attente » et cycle de vie du TYPE Incident — 02/11/2026","Rapport d'opération","40c0fcf3849481b8b1eecdbaf5a7d9eb"],[575,"Rapport d'opération — création du TYPE Incident dans Compass — 02/11/2026","Rapport d'opération","40c0fcf3849481e7a1afd0f65cfcdb76"],[580,"Audit — navigation dans Pages : Centre principal, Ordre, Hub, Accueil du centre, Navigation — 02/11/2026","Audit","40c0fcf3849481459f2bca1ab49fa397"],[910,"Mo - Priorisation des process du Lab et journal des opérations sur la Cartographie","Bac à sable","4080fcf3849481d788edce4265c59246"],[920,"Template « New Process » aligné sur la définition du process — proposition","Bac à sable","4080fcf38494813c940fda6a23bb53cd"],[930,"Définition du process adossée au modèle Organisation — proposition pour A1","Bac à sable","4080fcf3849481b480bce449826354cc"]]},{"n":"Forms Control Center","a":["Bee Network · Forms Control Center","3cd0fcf384948098a689e44eb434ff37",110],"p":54,"h":37,"r":[[220,"Forms Control Center — le tour complet","Article","3ed0fcf3849481d7b34de53db1532e5a"],[230,"Les données des candidats dans le Forms Control Center — RGPD","Article","3f40fcf384948138b05bfa5e9facd687"],[240,"Design system du formulaire de candidature — Repères pour l’équipe Communication","Répertoire","3b3bc966bd0b4f978066cdca36434147"],[300,"Form Owner — le capitaine du formulaire","Article","3ed0fcf38494819cb1e2d4daf45a8b30"],[310,"Release Approver — le gardien de la clé","Article","3ec0fcf3849481d7b4dac2a74388c330"],[315,"Prise de poste — Release Approver","Article","3fb0fcf38494813dbcb3e89fa5e0f693"],[350,"Digests FCC — journal","Répertoire","40c0fcf3849481baba7ae3186773650b"],[400,"Le formulaire parfait n'arrivera pas — basculons avec le Forms Control Center","Cadrage","3ff0fcf384948142be23d6e0d796649c"],[405,"Formulaire de candidature : embed dans UI Platform et intégration sur digital-africa.co","Cadrage","3fb0fcf38494815291a5c97f7283032d"],[410,"From a form we can barely maintain to data capture that maintains itself","Quest","3dc0fcf3849480e9975fff5f12a1df19"],[415,"Spécification d'intégration pour Cognitech — formulaire de candidature sur digital-africa.co","Cadrage","3fb0fcf3849481f4ac32e14027534602"],[420,"Kick-off — le formulaire comme jeu répété : la gestion des retours dans le Forms Control Center","Cadrage","3ff0fcf384948156bbe4cde7089d33ad"],[425,"Cognitech — mise à niveau n8n (CVE) + Piano dans Fuze","Cadrage","3ec0fcf3849481ef9e6ac6a399d51f6b"],[530,"Rapport d'opération — Mémos de candidature Satori Pop repris du dump — 27/10/2026","Rapport d'opération","4060fcf384948119a194d6247229d7c1"],[540,"Rapport d'opération — Passation des formulaires « Première lecture IC » au Form Owner — 02/11/2026","Rapport d'opération","40c0fcf38494817dae54cdbe6e07cce5"],[550,"Retrait du projet GCP digital-africa-fuze","Checklist","3fb0fcf384948183a2f5d4480acf9311"],[600,"Bascule Satori Pop → FCC — avant / après — 23/10/2026","Relevé","4020fcf3849481238c10de87dcd45984"]]},{"n":"Bee Network · Control Center","a":["Bee Network · Control Center","3d60fcf38494814984a7c0b586460bff",120],"p":12,"h":1,"r":[[320,"Prise de poste — Schema Steward","Article","3fb0fcf3849481a5a721dcbb2c4ca202"],[330,"Prise de poste — Graph Warden","Article","3fb0fcf3849481358438e08dff4bc0f4"],[340,"Prise de poste — Architecture Approver","Article","3fb0fcf38494818e8575d255ea11d774"],[400,"Bee Network — le schéma est un contrat, la vue est à vous : permissions et vues des bases","Cadrage","4020fcf384948105a16cc278407f44ac"],[410,"Office hours « rapatriement des vues » — message Slack","Article","4050fcf3849481d0a2d6dec465588820"],[510,"Rapport d’opération — Design System et référentiel multi-outils — 03/10/2026","Rapport d'opération","cae61ecb28004748bef38b9664730a19"],[520,"Auditable - Audit vues","","3ff0fcf3849480609d4bef9a8e9d50c9"],[590,"Opération — Retrait de Tags (Memo), remplacée par la relation Type de mémo vers le Registre des mémo","Opération","4090fcf38494813baa96cb619190c390"],[595,"Dérive — Memo : pièces jointes des candidatures sans purge effective","Dérive","4060fcf3849481a58adad9909c5b6e5e"],[596,"Dérive — Paiements : propriétés Table Analytique et Code analytique disparues","","3ff0fcf3849480028b77ec7b74dbb82e"],[599,"Relevé — propriétés consommées · Startups Pool, Zone Investment, Founders, Memo — 15/10/2026","Relevé","3fa0fcf3849481979b85e7e57a7a9b5f"]]},{"n":"Lab","a":["Lab — par où commencer","3ed0fcf38494813a8c33fa53df5a6526",140],"p":44,"h":22,"r":[[200,"Principes du Lab","Cadrage","2940fcf384948097ab4fe9ddfe3f1190"],[210,"New Lab","Brainstorm","34f0fcf38494809682cfe9b0e295164d"],[220,"Architecture Lab","Cadrage","e326f65f9dd54dc9a1ebf7ad19ae8b88"],[240,"Puppy as platform","Documentation Center","37a0fcf384948030ae0fdadd895671b6"],[250,"Compliant by Design : arrêter de chercher les preuves dans les tiroirs","Article","86dcc81744a8452e9da68a86e676018f"],[253,"Stale Protocol Detector","Agent","881910609bbd411896fc1c82cb7d1f4b"],[254,"Missing Evidence Checker","Agent","293b324b73da407bbe20ef58502a7b2a"],[255,"Audit Packet Builder","Agent","451d746726804ca28d620a0f7a1f5a14"],[256,"Archiver","Agent","37a0fcf3849480fda238d719f590133a"],[300,"📐 Modèle — Documentation Center","Documentation Center","37a0fcf3849481ddb615c76882044141"],[400,"Roadmaps du lab","Cadrage","3950fcf384948094b5fadc4b76fe10f0"],[410,"Roadmap T3 2026 – Use Cases proposés (V1)","Cadrage","050792ad70ec4b4ba0d2f9b382ef6f8f"],[420,"Brainstorm pilotage lab","Brainstorm","d1f8914183c046cfa9d14aaef6533c04"],[430,"Atelier interne Notion","Brainstorm","1e30fcf3849480309b7ac48cf0ec753c"],[440,"Miro Lab","Brainstorm","3750fcf3849480eea024f7a2941cf0d1"],[450,"Comités du Lab — séances","Répertoire","40c0fcf38494816cb786de5e7b22a9e0"],[455,"Bilatérales Jeanne / Mo","Répertoire","40c0fcf384948160a608d642e29296e6"],[460,"Lab Intake Advisor","Cadrage","3f20fcf3849480dba77fc3a0c79a49c4"],[470,"Site AI4SU — mise à jour du contenu et retours d'EF et de l'UE","Cadrage","3f30fcf3849480ecad84c2453b998e1d"],[480,"Pilot interface — Document lifecycle with Spendesk, Pennylane, Docusign and Archiver","Cadrage","3950fcf3849481ca88d5f2c3e0aa41c4"],[510,"Rapport d'opération — Macro-process du Lab, refonte greenfield — 08/10/2026","Rapport d'opération","3f30fcf3849481908306c85bf0735e27"],[520,"Rapport d'audit — Registre des macro-process — 13/10/2026","Audit","3f80fcf384948105bd45f70449860aa3"]]},{"n":"Bee Network","a":["Bee Network — par où commencer","3ed0fcf3849481a182f0f019eedc1854",120],"p":56,"h":9,"r":[[150,"Bee Network, première connexion","Documentation Center","3cf0fcf384948109a45de57e0959f4af"],[200,"Bee Network, mode d'emploi","Article","3ec0fcf3849481a691aec7a389fe7902"],[210,"Joueurs du Bee Network","Article","3ec0fcf384948186bc28c9f492e74c4f"],[220,"Bee Network — topologie des bases","Article","3b80fcf3849481538bf3e84edbeae418"],[225,"Bee Network — taxonomie des propriétés","Documentation Center","3ce0fcf38494817f9cfcca4c10a7b267"],[226,"Atelier — chercher, écrire","Ateliers","3f80fcf3849481fda3fedb0fe330a288"],[226.01,"Atelier Notion du 15 octobre — Présentation, déroulé et consignes","Ateliers","436e4309aa134a0a871f647f2019b27c"],[226.02,"Atelier du 15 octobre — Sous le capot de Bee Network, en différé","Ateliers","3fa0fcf3849481a2aeeef50def66350d"],[226.05,"Instructions — Atelier chercher, écrire","Ateliers","3f80fcf38494812784a8fc87b33b4e43"],[226.11,"C1 · Où vit la taille du ticket signé ?","Ateliers","3f80fcf384948109856bed65c2ccb734"],[226.12,"C2 · Saisie, agrégée ou calculée ?","Ateliers","3f80fcf3849481208f59e3bc15cebc68"],[226.13,"C3 · Suivre une relation jusqu'à la valorisation","Ateliers","3f80fcf3849481ce9768ebd36f57cc70"],[226.14,"C4 · Construire une vue : qui est passé en Go to IC ?","Ateliers","3f80fcf3849481e89e0ad0bbc79d06b9"],[226.15,"C5 · Retrouver le dernier vote de comité","Ateliers","3f80fcf384948182a2d2db7e09d058ec"],[226.21,"E1 · Trois situations, trois types de mémo","Ateliers","3f80fcf384948189a0d3e2de13b91d0d"],[226.22,"E2 · Écrire un mémo complet","Ateliers","3f80fcf3849481b8af7ae6711fe36a0e"],[226.23,"E3 · Rédiger le résumé","Ateliers","3f80fcf38494813fa4eed2ef9b8a196a"],[226.24,"E4 · Relire le mémo d'un collègue","Ateliers","3f80fcf3849481368362f46c2cc8039f"],[226.25,"E5 · Exercice final : chercher, puis écrire","Ateliers","3f80fcf3849481f190d9fa129e70194a"],[227,"Bee Network — registre des mémos","Documentation Center","3f80fcf384948199afcfec516f685f7f"],[230,"Intégration Notion — Bee Network (webhooks entrants)","Documentation Center","3cd0fcf3849481a3a1f2cfc19fd2a71f"],[240,"Bee  inflow","Documentation Center","37a0fcf384948090a595d7fc524dd3eb"],[245,"Herald","Documentation Center","37a0fcf3849480438dc0ee0c3e678cf8"],[250,"Ce qu'une fiche startup encode","Article","3f70fcf38494811b8e77c9f25dcae2e4"],[260,"Herald","Agent","34c29edf212c4b139f02afdfdb0a2f6d"],[265,"Bee Network — One more thing","Article","40b0fcf384948194bca0cc8ab83f1d19"],[270,"Bee Network Navigator v4.0","Instructions IA","3e50fcf3849481028f21cc8295425924"],[400,"Une base externe, toujours à jour","Cadrage","3ec0fcf38494810792eff24684c9637c"],[410,"Exemple E2E Lifecycle Cadrage","Cadrage","3f80fcf3849480dda714c0c1247076ae"],[420,"Questionnaire IC dans Notion — liaison à Startup Pool et pilote du mémo","Quest","3f30fcf38494808f8d72f6428fbf63a5"],[430,"Visualisation interactive de Bee Network — specs CA et atelier","Cadrage","142cfa25bd9241c1bae51a2e6033ac2b"],[440,"C’est quoi la database Maturité data-room","Cadrage","3fa0fcf3849480c5a811cefac23a6318"],[445,"Kanban Maturité Data Room — ajout au modèle de mémo d'invest","Quest","63b587f6511d47a793eaf528433bab78"],[520,"Relevé schémas — 2026-09-09","Relevé","3d60fcf3849481d4a09ee036c9cd1d03"],[525,"Snapshot 22/09/2026 — Startups Pool, Founders, Memo","Relevé","047dc0436f224c51950d89c59b530f94"],[530,"Rapport d'opération — Intake Bee Network complet et fiches invest au template 4.0 — 28/10/2026","Rapport d'opération","4070fcf3849481ccae4be5cbb3aca8bf"],[540,"Manifest d'opération — import startups : alignement schéma + réparation Startups Pool","Opération","3e40fcf38494816c9cbdc9dafa771025"],[550,"Manifest de migration — sector (multi_select) → relation Secteurs (Startups Pool)","Opération","9d71a3c46b024093b4a49d01fbe3e8f2"],[560,"Prune Startups Pool — suppression de 22 propriétés obsolètes","Opération","f8cc31188e2c4b7bb66976f88e6df5cc"],[570,"Prune Founders — suppression de 8 propriétés obsolètes","Opération","4a9ff108be634e06905110d5ba25fe8d"],[580,"Prune Memo — 11 propriétés supprimées, 5 en attente d'arbitrage","Opération","83dd7853a27a49f3bd68c460be4114a8"],[590,"Dérive — Base Registry : Secteurs — référentiel et Registre des mémo non inventoriés","Dérive","3e50fcf384948172bcb8e2cb99b84627"],[595,"Dérive — Taskforce Members.relation pointe vers Team Digital Africa (pruned)","Dérive","3e50fcf3849481ee8627f53294253663"],[597,"Opération — Properties taxonomies devient le hub des familles d'information","Opération","3f80fcf384948196925be0928269296e"],[598,"Rapport d'opération — Extended Closing Memo, dépréciation de Tags et icônes du Registre des mémo","Rapport d'opération","3f80fcf3849481489b90e5aa85944ce9"],[599,"Rapport d'opération — Decision Process remplace First Review, Votes et Vote 1–4 ; préparation du retrait de Tags","Rapport d'opération","4070fcf384948189ba75ddf9a07540ae"],[900,"Handoff — chantier prune Bee Network (contexte de session)","Cadrage","d67eaf38ed0f4ab8a4723ea903f1802a"]]}],
+ "index": [
+  {"t":"Digests FCC — journal","c":"Forms Control Center","o":350,"g":"36 digests","u":"40c0fcf3849481baba7ae3186773650b"},
+  {"t":"Comités du Lab — séances","c":"Lab","o":450,"g":"14 séances","u":"40c0fcf38494816cb786de5e7b22a9e0"},
+  {"t":"Bilatérales Jeanne / Mo","c":"Lab","o":455,"g":"8 bilatérales","u":"40c0fcf384948160a608d642e29296e6"},
+  {"t":"Décisions · Cockpit","c":"Digital Africa","o":455,"g":"32 décisions","u":"3f90fcf3849481f3a8c3fc4e08597542"},
+  {"t":"Gouvernance des Outils","c":"Digital Africa","o":270,"g":"9 fiches Outil SaaS","u":"3a60fcf38494808bafc7f0b7fcadbac0"},
+  {"t":"Atelier Notion du 15 octobre — Présentation","c":"Bee Network","o":226.01,"g":"9 binômes","u":"436e4309aa134a0a871f647f2019b27c"},
+  {"t":"Codex — par où commencer (galerie en bas de page)","c":"Codex","o":100,"g":"54 planches","u":"3f90fcf3849481ef824ff7248e6d26cc"}
+ ],
+ "recettes": [
+  {"q":"Je cherche une décision","t":"Elle est dans l'index des décisions.","s":["Ouvrez <b>Digital Africa — par où commencer</b>.","Allez à l'index <b>Décisions · Cockpit</b> (Ordre 455).","Choisissez la décision parmi les 32."],"l":[["Décisions · Cockpit","3f90fcf3849481f3a8c3fc4e08597542"],["Digital Africa — par où commencer","3ed0fcf38494810a8670cce9ac75b362"]]},
+  {"q":"Je cherche un digest","t":"Il est dans le journal des digests.","s":["Ouvrez le centre <b>Forms Control Center</b>.","Allez à l'index <b>Digests FCC — journal</b> (Ordre 350).","Les 36 digests sont rangés là."],"l":[["Digests FCC — journal","40c0fcf3849481baba7ae3186773650b"]]},
+  {"q":"Je veux la suite d'une page","t":"Utilisez Navigation.","s":["Regardez le champ <b>Navigation</b> de la page.","Cliquez sur la mention après ▷.","Si c'est vide, la page est hors parcours. « fin » marque la dernière page."],"l":[]},
+  {"q":"Mon sujet n'a pas de centre","t":"Il lui manque Centre principal.","s":["Lisez <b>Hub</b> : il donne les étiquettes de la page.","Choisissez le centre de la page et remplissez <b>Centre principal</b> (une seule étiquette).","Ajoutez un <b>Ordre</b> dans la bonne tranche. Vérifiez qu'il est libre dans ce centre."],"l":[]}
+ ],
+ "avant_apres": [
+  {"k":"Pages sans centre","v":["68","14"],"d":"Dont 6 accueils, sans centre par règle."},
+  {"k":"Collisions d'Ordre","v":["6","0"],"d":"Deux pages au même Ordre dans un centre."},
+  {"k":"Pages dans la base","v":["323","329"],"d":"329 au relevé du 02/11, 15 h."},
+  {"k":"Pages hors parcours","v":["","169"],"d":"Sans Ordre : flux, retrouvés par index."}
+ ],
+ "liens": [
+  {"l":"Par où commencer","u":"3ed0fcf3849481c8b9e6cf025539b175","main":true},
+  {"l":"Pages et Compass, mode d'emploi","u":"3ef0fcf3849481898902d73f282d5d5a"},
+  {"l":"L'audit du 02/11","u":"40c0fcf3849481459f2bca1ab49fa397"},
+  {"l":"Le rapport d'opération","u":"40c0fcf384948167acbecb945a402f89"}
+ ]
+};
+const K = __DATA__;
+const $ = s => document.querySelector(s);
+const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const A = (id, label, cls) => `<a${cls?` class="${cls}"`:""} href="${K.base}${esc(id)}" target="_blank" rel="noopener">${esc(label)}</a>`;
+const band = o => { const h = Math.floor(o/100); return h >= 9 ? 9 : h; };
+
+// 1 — trajet
+$("#trajet").innerHTML = K.trajet.map((s,i)=>`<div class="st rv d${Math.min(5,i+2)}"><span class="n">${String(i+1).padStart(2,"0")}</span><span class="t">${esc(s.t)}</span><span class="d">${s.d}</span></div>`).join("");
+
+// 2 — cinq propriétés
+$("#five").innerHTML = K.five.map((p,i)=>`<div class="pp ${p.h?"hand":"calc"} rv d${Math.min(5,i%4+1)}"><span><span class="badge ${p.h?"hand":"calc"}">${p.h?"à la main":"calculé"}</span></span><span class="t">${esc(p.n)}</span><span class="d">${esc(p.d)}</span><span class="dep">${p.dep}</span></div>`).join("");
+const lab = K.centres.find(c=>c.n==="Lab");
+const byOrdre = (c,o) => c.r.find(r=>r[0]===o);
+let exI = 0;
+function drawEx(){
+  $("#extabs").innerHTML = K.exemples.map((e,i)=>`<button type="button" aria-pressed="${i===exI}" data-i="${i}">${esc(e.titre.length>34?e.titre.slice(0,32)+"…":e.titre)}</button>`).join("");
+  const e = K.exemples[exI];
+  const p = byOrdre(lab,e.prev), n = byOrdre(lab,e.next);
+  const link = r => r ? A(r[3], r[1]) : `<span class="sep">début</span>`;
+  $("#exbody").innerHTML = `<div class="ttl">${A(e.url,e.titre)}</div>
+   <div class="row"><span class="k">Centre principal <span class="badge hand">à la main</span></span><span class="v"><span class="chip">${esc(e.centre)}</span></span></div>
+   <div class="row"><span class="k">Ordre <span class="badge hand">à la main</span></span><span class="v"><b>${e.ordre}</b> · tranche ${Math.floor(e.ordre/100)*100}</span></div>
+   <div class="row"><span class="k">Hub <span class="badge calc">calculé</span></span><span class="v">${e.hub.map(h=>`<span class="chip">${esc(h)}</span>`).join("")}</span></div>
+   <div class="row"><span class="k">Accueil du centre <span class="badge calc">calculé</span></span><span class="v">${A(lab.a[1],lab.a[0])}</span></div>
+   <div class="row"><span class="k">Navigation <span class="badge calc">calculé</span></span><span class="v nav2"><span>◁ ${link(p)}</span><span class="sep">·</span><span>${link(n)} ▷</span></span></div>
+   <div class="row"><span class="k">Fil (calc) <span class="badge calc">calculé</span></span><span class="v">${A(lab.a[1],lab.a[0])} <span class="sep">›</span> ${esc(e.centre)} <span class="sep">›</span> ${esc(e.titre)}</span></div>`;
+  document.querySelectorAll("#extabs button").forEach(b=>b.addEventListener("click",()=>{ exI = +b.dataset.i; drawEx(); }));
+}
+drawEx();
+
+// 3 — ordre
+$("#bands").innerHTML = K.tranches.map(t=>`<div class="bd t${t.c}"><b>${t.n}</b><strong style="font-weight:500">${esc(t.t)}</strong><br><span>${esc(t.d)}</span></div>`).join("");
+let cI = K.centres.findIndex(c=>c.n==="Lab");
+function drawPath(){
+  $("#cs").innerHTML = K.centres.map((c,i)=>`<button type="button" aria-pressed="${i===cI}" data-i="${i}">${esc(c.n)}</button>`).join("");
+  const c = K.centres[cI];
+  $("#path").innerHTML = `<div class="ph"><b style="color:var(--text);font-weight:500">${esc(c.n)}</b><span>${c.p} pages · ${c.r.length} dans le parcours · ${c.h} hors parcours</span></div>
+   <div class="pr home t1"><span class="o">${c.a[2]}</span><span>${A(c.a[1],c.a[0])}<span class="ty">Accueil du centre</span></span></div>
+   <div class="scroller">${c.r.map(r=>`<div class="pr t${band(r[0])}"><span class="o">${r[0]}</span><span>${A(r[3],r[1])}${r[2]?`<span class="ty">${esc(r[2])}</span>`:""}</span></div>`).join("")}</div>`;
+  document.querySelectorAll("#cs button").forEach(b=>b.addEventListener("click",()=>{ cI = +b.dataset.i; drawPath(); }));
+}
+drawPath();
+
+// 4 — index
+$("#idx").innerHTML = K.index.map((x,i)=>`<div class="ix rv d${Math.min(5,i%4+1)}"><span class="g">${esc(x.g)}</span><span class="t">${A(x.u,x.t)}</span><span class="c">${esc(x.c)} · Ordre ${x.o}</span></div>`).join("");
+
+// 5 — recettes
+$("#rec").innerHTML = K.recettes.map((r,i)=>`<div class="rc rv d${i+1}"><span class="q">${esc(r.q)}</span><span class="t">${esc(r.t)}</span><ol>${r.s.map(s=>`<li>${s}</li>`).join("")}</ol>${r.l.length?`<span class="links" style="margin:4px 0 0">${r.l.map(l=>A(l[1],l[0])).join("")}</span>`:""}</div>`).join("");
+
+// 6 — avant / après
+$("#ba").innerHTML = K.avant_apres.map((b,i)=>`<div class="bg rv d${i+1}"><span class="k">${esc(b.k)}</span><span class="v">${b.v[0]?`<s>${esc(b.v[0])} →</s> `:""}<em>${esc(b.v[1])}</em></span><span class="d">${esc(b.d)}</span></div>`).join("");
+$("#links").innerHTML = K.liens.map(l=>A(l.u,l.l,l.main?"main":"")).join("");
+
+// moteur de scènes
+const scenes = [...document.querySelectorAll(".scene")]; $("#tot").textContent = String(scenes.length).padStart(2,"0");
+let current = 0;
+const io = new IntersectionObserver(es=>es.forEach(e=>{ if (e.isIntersecting){ const i = scenes.indexOf(e.target); current = i; e.target.classList.add("on"); $("#cur").textContent = String(i+1).padStart(2,"0"); $("#progress").style.width = ((i+1)/scenes.length*100)+"%"; } }), {threshold:.15});
+scenes.forEach(s=>io.observe(s));
+const go = d => { const i = Math.max(0, Math.min(scenes.length-1, current+d)); scenes[i].scrollIntoView({behavior: REDUCE ? "auto" : "smooth"}); };
+$("#next").addEventListener("click", ()=>go(1)); $("#prev").addEventListener("click", ()=>go(-1));
+addEventListener("keydown", e=>{ if (e.target.closest && e.target.closest("button,a")) return; if (["ArrowDown","PageDown"].includes(e.key)){ e.preventDefault(); go(1); } if (["ArrowUp","PageUp"].includes(e.key)){ e.preventDefault(); go(-1); } });
+document.body.classList.remove("nojs");
+scenes[0].classList.add("on");
+</script>
+<!--notion-links:start-->
+<style>.nl{color:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}.nl::after{content:" \2197";font-size:.8em;opacity:.55}.nl:hover,.nl:focus-visible{text-decoration-style:solid;opacity:1;outline:none}.nl:hover::after{opacity:1}</style>
+<script>window.__NOTION_LINKS__ = [{"name": "Startups Pool", "url": "https://app.notion.com/p/67853899c6ff4e78aeb2f25b0875b601", "aliases": []}, {"name": "Zone Investment", "url": "https://app.notion.com/p/fe5715570ac747a4aa5452cc3cc9e628", "aliases": []}, {"name": "Zone Platform", "url": "https://app.notion.com/p/9c0c831726e34ff99de32607e779d2c3", "aliases": []}, {"name": "Founders", "url": "https://app.notion.com/p/13619a07ff444d05bbee168b31ff7260", "aliases": []}, {"name": "Memo", "url": "https://app.notion.com/p/96a2609ee4e44a01ae4841dd03672bc4", "aliases": []}, {"name": "Fundraise rounds", "url": "https://app.notion.com/p/2cb0fcf38494809793dfe911dbf79ead", "aliases": []}, {"name": "Our Terms", "url": "https://app.notion.com/p/2840fcf3849480218e57f942e78274e9", "aliases": []}, {"name": "CoInvest", "url": "https://app.notion.com/p/2e00fcf3849480298582c7bd72e3e332", "aliases": []}, {"name": "Valorisation", "url": "https://app.notion.com/p/2840fcf3849480d3b6eccb41715cbd71", "aliases": []}, {"name": "ACTIVATION ROADMAPS", "url": "https://app.notion.com/p/20f0fcf3849480cea08ac121ee8c6f9d", "aliases": ["Activation Roadmaps"]}, {"name": "Contracts", "url": "https://app.notion.com/p/2080fcf384948027bc4fdd3f1a11b5e3", "aliases": []}, {"name": "Zone - Communication", "url": "https://app.notion.com/p/1c70fcf3849480caa46bde43c221d665", "aliases": ["Zone · Communication"]}, {"name": "STOCKS", "url": "https://app.notion.com/p/20f0fcf38494809b881de5ea5c91bfaf", "aliases": []}, {"name": "Labels", "url": "https://app.notion.com/p/29ab6a35591e45f592eca77fd8b1b682", "aliases": []}, {"name": "Taskforce", "url": "https://app.notion.com/p/2fb0fcf3849480728cd6f141b07251d9", "aliases": ["TeamOwner"]}, {"name": "Programs", "url": "https://app.notion.com/p/42299f2803934484ac1abe3b193bc895", "aliases": ["Programmes"]}, {"name": "Mapverse", "url": "https://app.notion.com/p/c4c8efef870e43c298cbd6344b8fb739", "aliases": []}, {"name": "Scenari", "url": "https://app.notion.com/p/90a81b75c2dd461aafedc1860780b50a", "aliases": []}, {"name": "Protocols", "url": "https://app.notion.com/p/d44452661fb84329a45024735b5eed09", "aliases": []}, {"name": "Persona", "url": "https://app.notion.com/p/23e3aaea352c4dba824cedd4d95d2bb8", "aliases": ["Sendemo Persona Classification"]}, {"name": "Outcome", "url": "https://app.notion.com/p/15b0fcf3849480b4b1daed8687ca054b", "aliases": []}, {"name": "Pirate Metrics Framework", "url": "https://app.notion.com/p/023399460c1d4888bbe63a9c3a938dbf", "aliases": ["Data Driven Metrics Framework"]}, {"name": "Base Registry", "url": "https://app.notion.com/p/57ec93d750894e35a235cb2def898a9a", "aliases": []}, {"name": "Schema Contracts", "url": "https://app.notion.com/p/b402cf7695dc422ca847f61ef3a6f9cd", "aliases": []}, {"name": "Forms", "url": "https://app.notion.com/p/b292d77766c040a69baf24e4f6d62d75", "aliases": []}, {"name": "Field Contracts", "url": "https://app.notion.com/p/777bdb05d0a14871a67f14bde32f3464", "aliases": []}, {"name": "Operations", "url": "https://app.notion.com/p/06606f047537434f9b4e44f11b31f3b3", "aliases": []}, {"name": "Releases", "url": "https://app.notion.com/p/de91feac9f644bfca7b4bd6535c43170", "aliases": []}, {"name": "Incidents", "url": "https://app.notion.com/p/f505998cf2594842a412c806b08c6395", "aliases": []}, {"name": "Health Snapshots", "url": "https://app.notion.com/p/329ea747d48f4dd38512280f53886974", "aliases": []}, {"name": "Rôles", "url": "https://app.notion.com/p/7c954592eeb342618d408cb8e8de350b", "aliases": []}, {"name": "Alignements", "url": "https://app.notion.com/p/3d60fcf3849480b9b683fbc399b9bae7", "aliases": []}, {"name": "Pages", "url": "https://app.notion.com/p/1ad0fcf3849480219903ea0f2f8623e3", "aliases": ["Docs - lab", "Doc - lab", "Doc-lab", "Docs-lab"]}, {"name": "Compass", "url": "https://app.notion.com/p/6eec446fce1a40a1ab14efb34bad27e9", "aliases": []}, {"name": "Members", "url": "https://app.notion.com/p/550eb00f314f4f20a3ffd2cb9f5504de", "aliases": []}];
+(function(){
+  const T = window.__NOTION_LINKS__ || [];
+  if (!T.length || !document.body) return;
+  const url = new Map(); const names = [];
+  T.forEach(l => [l.name, ...(l.aliases || [])].forEach(n => { url.set(n, {u: l.url, k: l.name}); names.push(n); }));
+  names.sort((a, b) => b.length - a.length);
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const RX = new RegExp("(?<![\\p{L}\\p{N}_])(" + names.map(esc).join("|") + ")(?![\\p{L}\\p{N}_])(?!\\s+(?:Control\\s+Center|Operator))", "gu");
+  const SKIP = "a,button,[role=button],script,style,svg,textarea,input,select,option,label,title,code,pre,[data-nolink],.nl";
+  const SCOPE = ".scene,section,aside,dialog,[role=dialog],[data-scope],[aria-live],#panel,#detail,.panel,.detail,body";
+  function walk(root){
+    const seen = new Map();  // scope → names already linked in it (read from the DOM once per pass)
+    const has = (scope, k) => { let s = seen.get(scope);
+      if (!s){ s = new Set([...scope.querySelectorAll("a.nl")].filter(a => a.parentElement.closest(SCOPE) === scope).map(a => a.dataset.k)); seen.set(scope, s); }
+      return s.has(k); };
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n => {
+      const p = n.parentElement; if (!p || p.closest(SKIP)) return NodeFilter.FILTER_REJECT;
+      RX.lastIndex = 0; return RX.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP; }});
+    const nodes = []; while (tw.nextNode()) nodes.push(tw.currentNode);
+    nodes.forEach(n => {
+      const scope = n.parentElement.closest(SCOPE) || document.body;
+      const s = n.nodeValue; let last = 0, out = null; RX.lastIndex = 0; let m;
+      while ((m = RX.exec(s))){
+        const hit = url.get(m[1]); if (!hit || has(scope, hit.k)) continue;
+        seen.get(scope).add(hit.k);
+        out = out || document.createDocumentFragment();
+        out.append(s.slice(last, m.index));
+        const a = document.createElement("a"); a.className = "nl"; a.href = hit.u; a.target = "_blank"; a.rel = "noopener";
+        a.dataset.k = hit.k; a.title = "Ouvrir « " + hit.k + " » dans Notion"; a.textContent = m[1];
+        a.addEventListener("click", e => e.stopPropagation());
+        out.append(a); last = m.index + m[0].length;
+      }
+      if (out){ out.append(s.slice(last)); n.replaceWith(out); }
+    });
+  }
+  // Inside the Notion app (desktop/mobile), an https link opens the web browser first, which then
+  // hands over to the app. Rewrite Notion links to the notion:// scheme there so they open directly.
+  const UA = navigator.userAgent || "";
+  const IN_APP = /\bNotion\/\d/i.test(UA) || /Electron\//.test(UA);
+  const NRX = /^https:\/\/(?:app\.notion\.com|www\.notion\.so|notion\.so)\/(?:p\/)?([^?#]+)(.*)$/;
+  // DISABLED 2026-10-02: notion:// links are blocked inside Notion embeds (links stopped working in the app).
+  function toApp(root){
+    if (!IN_APP) return;
+    root.querySelectorAll('a[href*="notion.com/"],a[href*="notion.so/"]').forEach(a => {
+      const m = a.getAttribute("href").match(NRX); if (!m) return;
+      a.setAttribute("href", "notion://www.notion.so/" + m[1] + m[2]); a.removeAttribute("target");
+    });
+  }
+  let t = null;
+  const run = () => { t = null; obs.disconnect(); try { walk(document.body); } finally { obs.observe(document.body, {childList: true, subtree: true, characterData: true}); } };
+  const obs = new MutationObserver(() => { if (!t) t = setTimeout(run, 250); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else setTimeout(run, 0);
+})();
+</script>
+<!--notion-links:end-->
+</body>
+</html>

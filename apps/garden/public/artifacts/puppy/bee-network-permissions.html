@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Bee Network — le schéma est un contrat, la vue est à vous</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  color-scheme: dark;
+  --page:#070706; --panel:#100f0d; --card:#151411; --line:#27241f; --text:#f2f0eb; --muted:#928c80; --faint:#5f5a51;
+  --acc:#c6f135; --amber:#f5a524; --red:#ef4444; --blue:#8fa8ff; --vio:#b79cff; --off:#2c2924; --on-acc:#0b0d06;
+  --ok-bg:color-mix(in srgb, var(--acc) 14%, transparent); --no-bg:color-mix(in srgb, var(--red) 14%, transparent); --ask-bg:color-mix(in srgb, var(--amber) 14%, transparent);
+  --sans: "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"Berkeley Mono", "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: light){
+  :root{
+    color-scheme: light;
+    --page:#f4f3f0; --panel:#ffffff; --card:#fbfaf7; --line:#e1ddd5; --text:#17150f; --muted:#625c50; --faint:#8b8578;
+    --acc:#4f7300; --amber:#a65f00; --red:#c8352b; --blue:#3b5bd6; --vio:#6a4bd6; --off:#e9e5dd; --on-acc:#ffffff;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-snap-type:y proximity;scroll-behavior:smooth;background:var(--page);overflow-x:hidden}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;min-width:0}
+.scene{min-height:100dvh;scroll-snap-align:start;display:grid;align-content:center;padding:56px max(16px,6vw) 84px;max-width:1280px;margin:0 auto}
+.scene.dense{padding-top:34px;padding-bottom:46px}
+.scene>*{min-width:0;max-width:100%}
+.pr,.bar .nm,.qa,.step,.fl,.tp{min-width:0}
+h1,h2{hyphens:auto}
+@media (max-width:1100px){.bar{grid-template-columns:120px 1fr 40px}}
+
+.eyebrow{font:500 11.5px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin:0 0 14px}
+h1,h2{margin:0;font-weight:500;letter-spacing:-.025em;text-wrap:balance;font-family:var(--mono)}
+h1{font-size:clamp(28px,5vw,66px);line-height:1.04;letter-spacing:-.035em;max-width:24ch}
+h2{font-size:clamp(22px,3.1vw,40px);line-height:1.1;max-width:30ch}
+.lede{margin:16px 0 0;font-size:clamp(14.5px,1.3vw,17px);line-height:1.5;color:var(--muted);max-width:68ch;font-weight:300}
+.lede b{color:var(--text);font-weight:500}
+.mono{font-family:var(--mono)}
+.num{font-variant-numeric:tabular-nums}
+a{color:inherit}
+.note{margin-top:12px;font:12px/1.55 var(--mono);color:var(--faint);max-width:90ch}
+kbd{font:12px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:2px 7px;background:var(--panel);color:var(--text);white-space:nowrap}
+.pill{display:inline-block;font:12px var(--mono);border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--muted);white-space:nowrap}
+.pill.acc{border-color:color-mix(in srgb, var(--acc) 50%, transparent);color:var(--acc)}
+.pill.red{border-color:color-mix(in srgb, var(--red) 50%, transparent);color:var(--red)}
+.pill.amber{border-color:color-mix(in srgb, var(--amber) 50%, transparent);color:var(--amber)}
+
+/* chrome */
+.progress{position:fixed;top:0;left:0;height:2px;background:var(--acc);width:0;z-index:20;transition:width .5s}
+.hud{position:fixed;right:max(12px,2vw);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;gap:10px;align-items:center;font:12px var(--mono);color:var(--faint)}
+.hud b{color:var(--text);font-weight:500}
+.tm{display:inline-flex;align-items:center;gap:8px;margin-right:6px;color:var(--faint);font:12px var(--mono);letter-spacing:.02em}
+.tm b{color:var(--muted);font-weight:500;min-width:5ch;text-align:right}
+.tm i{font-style:normal;min-width:5.5ch}
+.tm.on b{color:var(--text)}
+.tm.paused b{opacity:.55}
+.tm.late i{color:var(--amber)} .tm.verylate i{color:var(--red)}
+.tmbar{width:48px;height:3px;border-radius:2px;background:var(--off);overflow:hidden;display:block}
+.tmbar i{display:block;height:100%;width:0;background:var(--acc);transition:width .5s linear}
+.tm.late .tmbar i{background:var(--amber)} .tm.verylate .tmbar i{background:var(--red)}
+.tm.hide{display:none}
+.hud button{all:unset;cursor:pointer;width:32px;height:32px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;color:var(--muted);background:var(--panel)}
+.hud button:hover,.hud button:focus-visible{color:var(--acc);border-color:var(--acc);outline:none}
+.brand{position:fixed;left:max(12px,2vw);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:20;font:11px var(--mono);color:var(--faint);letter-spacing:.06em}
+.brand i{color:var(--acc);font-style:normal}
+
+/* s0 */
+.tags{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+.tags span{font:12px var(--mono);border:1px solid var(--line);border-radius:999px;padding:6px 12px;color:var(--muted)}
+.plan{margin-top:34px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;max-width:980px}
+.plan div{border-top:2px solid var(--line);padding-top:9px;font:12px/1.5 var(--mono);color:var(--muted)}
+.plan div b{display:block;color:var(--text);font-weight:500;font-size:13px}
+.plan div i{display:block;color:var(--acc);font-style:normal;margin-bottom:4px}
+
+/* s1 pourquoi */
+.ctxrow{margin-top:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.ctx{border-top:2px solid var(--acc);padding-top:10px}
+.ctx b{display:block;font:500 clamp(18px,1.6vw,24px)/1.15 var(--mono);letter-spacing:-.02em}
+.ctx p{margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--muted)}
+.readers{margin-top:26px;display:flex;flex-wrap:wrap;gap:8px}
+.readers span{font:12px var(--mono);padding:6px 11px;border:1px solid var(--line);border-radius:8px;color:var(--muted);background:var(--panel)}
+.readers span b{color:var(--text);font-weight:500}
+
+/* s2 deux mesures */
+.two{margin-top:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.measure{border:1px solid var(--line);border-radius:14px;padding:20px 22px;background:var(--panel);position:relative}
+.measure .n{position:absolute;top:16px;right:18px;font:500 12px var(--mono);color:var(--faint)}
+.measure h3{margin:0;font:500 clamp(17px,1.5vw,22px)/1.2 var(--mono);letter-spacing:-.02em}
+.measure p{margin:10px 0 0;font-size:14.5px;line-height:1.55;color:var(--muted)}
+.measure .from{margin-top:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:13px var(--mono)}
+.measure .from s{color:var(--faint);text-decoration-color:var(--red)}
+.measure .from em{font-style:normal;color:var(--acc)}
+
+/* s3 tableau avant/après */
+.switch{margin-top:22px;display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--panel);gap:3px}
+.switch button{all:unset;cursor:pointer;font:500 13px var(--mono);padding:8px 16px;border-radius:999px;color:var(--muted)}
+.switch button[aria-pressed="true"]{background:var(--acc);color:var(--on-acc)}
+.switch button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.perm-col{margin:16px 0 0;font:500 11.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint)}
+.perm{margin-top:8px;display:grid;grid-template-columns:1fr;gap:6px 24px;font-size:14.5px}
+@media (min-width:1000px){.perm{grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(6,auto)}}
+.pr{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px;padding:10px 14px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.pr .v{font:500 13px var(--mono);border-radius:6px;padding:4px 9px;white-space:nowrap}
+.pr .ok{background:var(--ok-bg);color:var(--acc)}
+.pr .no{background:var(--no-bg);color:var(--red)}
+.pr .ask{background:var(--ask-bg);color:var(--amber)}
+.pr.changed{border-color:color-mix(in srgb, var(--amber) 45%, var(--line));box-shadow:inset 3px 0 0 var(--amber)}
+.pr small{display:block;color:var(--faint);font-size:12px;margin-top:3px}
+
+/* s4 schéma */
+.topo{margin-top:26px;display:grid;grid-template-columns:minmax(260px,1fr) 60px minmax(260px,1.4fr);gap:0;align-items:stretch}
+.db{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:16px 18px}
+.db h4{margin:0 0 10px;font:500 13px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.db .name{font:500 18px var(--mono);letter-spacing:-.02em;margin-bottom:10px}
+.vlist{display:grid;gap:6px}
+.vlist span{font:12.5px var(--mono);padding:7px 10px;border-radius:8px;border:1px solid var(--line);color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.vlist span.keep{border-color:color-mix(in srgb, var(--acc) 50%, transparent);color:var(--text)}
+.vlist span.keep i{color:var(--acc);font-style:normal}
+.vlist span.gone{text-decoration:line-through;text-decoration-color:var(--red);opacity:.65}
+.vlist span.gone i{color:var(--red);font-style:normal;text-decoration:none}
+.arrow{display:grid;place-items:center;color:var(--faint);font:18px var(--mono)}
+.pages{display:grid;gap:10px}
+.pg{border:1px dashed var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}
+.pg b{display:block;font:500 13px var(--mono);margin-bottom:6px}
+.pg span{display:inline-block;font:12px var(--mono);padding:4px 9px;border-radius:6px;background:var(--panel);border:1px solid var(--line);color:var(--muted);margin:2px 4px 2px 0}
+.pg span.me{border-color:color-mix(in srgb, var(--blue) 55%, transparent);color:var(--blue)}
+.legend{margin-top:14px;display:flex;gap:16px;flex-wrap:wrap;font:12px var(--mono);color:var(--faint)}
+.legend i{font-style:normal}
+@media (max-width:760px){.topo{grid-template-columns:1fr}.arrow{transform:rotate(90deg);padding:6px 0}}
+
+/* s5 inventaire */
+.kpis{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{border-top:2px solid var(--line);padding-top:9px}
+.kpi b{display:block;font:500 clamp(26px,2.6vw,40px)/1 var(--mono);letter-spacing:-.03em}
+.kpi span{display:block;margin-top:5px;font:12px var(--mono);color:var(--muted)}
+.kpi.acc{border-color:var(--acc)} .kpi.amber{border-color:var(--amber)} .kpi.red{border-color:var(--red)} .kpi.blue{border-color:var(--blue)}
+.bars{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 28px}
+.bar{display:grid;grid-template-columns:150px 1fr 44px;align-items:center;gap:10px;font:12.5px var(--mono)}
+.bar .nm{color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .tr{height:10px;border-radius:5px;background:var(--off);overflow:hidden;display:flex}
+.bar .tr i{display:block;height:100%}
+.bar .tr .m{background:var(--amber)} .bar .tr .c{background:var(--acc)}
+.bar .n{text-align:right;color:var(--muted)}
+.defaults{margin-top:18px;font:12.5px/1.6 var(--mono);color:var(--muted)}
+.defaults b{color:var(--text);font-weight:500}
+
+/* s6 démo */
+.steps{margin-top:24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;counter-reset:st}
+.step{border:1px solid var(--line);border-radius:12px;padding:16px 16px 14px;background:var(--panel);position:relative;cursor:pointer;transition:border-color .2s}
+.step::before{counter-increment:st;content:counter(st,decimal-leading-zero);font:500 12px var(--mono);color:var(--faint);display:block;margin-bottom:8px}
+.step.on{border-color:var(--acc)} .step.on::before{color:var(--acc)}
+.step h4{margin:0;font:500 15px/1.3 var(--mono);letter-spacing:-.01em}
+.step p{margin:8px 0 0;font-size:13.5px;line-height:1.5;color:var(--muted)}
+.step .k{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}
+.warn{margin-top:18px;border-left:3px solid var(--amber);padding:10px 14px;font-size:14px;line-height:1.5;color:var(--muted);background:var(--card);border-radius:0 10px 10px 0;max-width:90ch}
+.warn b{color:var(--text);font-weight:500}
+
+/* s7 calendrier */
+.tl{margin-top:30px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0;position:relative}
+.tl::before{content:"";position:absolute;left:0;right:0;top:9px;height:2px;background:var(--line)}
+.tp{position:relative;padding:28px 18px 0 0}
+.tp::before{content:"";position:absolute;left:0;top:2px;width:16px;height:16px;border-radius:50%;background:var(--page);border:2px solid var(--acc)}
+.tp.soft::before{border-color:var(--line)}
+.tp b{display:block;font:500 15px var(--mono);letter-spacing:-.01em}
+.tp i{display:block;font:12px var(--mono);color:var(--acc);font-style:normal;margin:4px 0 8px}
+.tp.soft i{color:var(--faint)}
+.tp p{margin:0;font-size:13.5px;line-height:1.5;color:var(--muted)}
+
+/* s8 demande */
+.flow{margin-top:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.fl{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--panel)}
+.fl b{display:block;font:500 14px var(--mono)}
+.fl i{display:block;font:11.5px var(--mono);color:var(--acc);font-style:normal;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.fl p{margin:6px 0 0;font-size:13.5px;line-height:1.5;color:var(--muted)}
+
+/* s9 faq */
+.faq{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.qa{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--panel)}
+.qa b{display:block;font:500 14.5px/1.35 var(--mono);letter-spacing:-.01em}
+.qa p{margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--muted)}
+
+/* s10 */
+.three{margin-top:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.three div{border-top:2px solid var(--acc);padding-top:10px;font:500 clamp(16px,1.5vw,21px)/1.3 var(--mono);letter-spacing:-.015em}
+.three div small{display:block;margin-top:8px;font:300 14px/1.5 var(--sans);color:var(--muted)}
+.links{margin-top:26px;display:flex;flex-wrap:wrap;gap:10px}
+.links a{font:12.5px var(--mono);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:8px 14px;color:var(--text)}
+.links a:hover,.links a:focus-visible{border-color:var(--acc);color:var(--acc);outline:none}
+
+/* visio · MacBook Air (fenêtre navigateur ≈ 1470×830, partage d'écran) : même texte, moins d'air */
+@media (max-height: 960px){
+  .scene{padding:26px max(16px,5vw) 60px}
+  .scene.dense{padding-top:18px;padding-bottom:48px}
+  h1{font-size:clamp(28px,4.2vw,54px)}
+  h2{font-size:clamp(21px,2.5vw,32px)}
+  .eyebrow{margin-bottom:10px}
+  .lede{margin-top:10px;font-size:clamp(14px,1.15vw,16px)}
+  .note{margin-top:8px;font-size:11.5px}
+  .switch{margin-top:12px} .switch button{padding:6px 14px}
+  .perm{grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(6,auto);gap:5px 20px;font-size:13.5px}
+  .pr{padding:7px 12px}
+  .topo{margin-top:16px} .db,.pg{padding:12px 14px} .pages{gap:8px} .vlist{gap:5px} .vlist span{padding:5px 9px}
+  .kpis{margin-top:14px;gap:8px} .kpi b{font-size:clamp(24px,2.2vw,32px)}
+  .bars{margin-top:14px;gap:2px 24px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))} .bar{font-size:12px} .bar .tr{height:8px}
+  .defaults{margin-top:10px;font-size:12px;line-height:1.5}
+  .steps{margin-top:14px;gap:10px;grid-template-columns:repeat(3,1fr)}
+  .step{padding:12px 13px 11px} .step::before{margin-bottom:5px} .step p{margin-top:6px;font-size:13px} .step .k{margin-top:7px}
+  .warn{margin-top:12px;padding:8px 12px;font-size:13.5px}
+  #s6 .note{display:none}
+  .tl{margin-top:22px} .tp{padding-top:24px}
+  .flow,.faq{margin-top:16px;gap:10px} .fl,.qa{padding:12px 14px}
+}
+@media (max-height: 700px){
+  .scene{padding-top:18px;padding-bottom:50px}
+  h2{font-size:clamp(20px,2.2vw,28px)}
+  .lede{margin-top:8px;font-size:14px}
+  .perm{font-size:13px;gap:4px 16px} .pr{padding:5px 11px} .pr small{display:inline;font-size:11px;margin:0 0 0 8px}
+  .kpis{grid-template-columns:repeat(6,1fr);margin-top:10px} .kpi b{font-size:26px}
+  .bars{grid-template-columns:repeat(4,1fr);gap:1px 18px;margin-top:10px} .bar{grid-template-columns:112px 1fr 30px;gap:8px;font-size:11.5px}
+  .defaults{margin-top:8px;font-size:11.5px}
+  #s5 .note,#s6 .lede{display:none}
+  .steps{gap:8px;margin-top:12px} .step{padding:10px 12px 9px} .step h4{font-size:14px} .step p{font-size:12.5px;line-height:1.45}
+  .warn{margin-top:10px;font-size:13px}
+}
+</style>
+<!--garden-theme:start-->
+<script>
+(function(){
+  var q = null; try { q = new URLSearchParams(location.search).get("theme"); } catch (e) {}
+  var h = location.hostname || "";
+  // 2026-10-13 (Mo : « Set light theme default ») : clair partout par défaut, garden compris ;
+  // ?theme=dark force le sombre. L'hôte n'est plus lu (gardé pour un retour éventuel à la règle par hôte).
+  var dark = (q === "dark" || q === "light") ? q === "dark" : false;
+  var want = dark ? "dark" : "light";
+  document.documentElement.setAttribute("data-garden-theme", want);
+  var RX = /\(\s*prefers-color-scheme\s*:\s*(dark|light)\s*\)/gi;
+  function rewrite(text){
+    return text.split(",").map(function(item){
+      var off = false;
+      var out = item.replace(RX, function(_, m){ if (m.toLowerCase() !== want) off = true; return "(min-width:0px)"; });
+      return off ? "not all" : out.trim();
+    }).join(", ");
+  }
+  function fix(rules){
+    for (var i = 0; i < rules.length; i++){
+      var r = rules[i];
+      if (r.media && r.media.mediaText && /prefers-color-scheme/i.test(r.media.mediaText)) r.media.mediaText = rewrite(r.media.mediaText);
+      if (r.cssRules) fix(r.cssRules);
+    }
+  }
+  var done = new WeakSet();
+  function all(){
+    for (var i = 0; i < document.styleSheets.length; i++){
+      var sh = document.styleSheets[i]; if (done.has(sh)) continue;
+      try { fix(sh.cssRules); done.add(sh); } catch (e) {}
+    }
+  }
+  var mm = window.matchMedia && window.matchMedia.bind(window);
+  if (mm) window.matchMedia = function(query){
+    var m = /prefers-color-scheme\s*:\s*(dark|light)/i.exec(query || "");
+    if (!m) return mm(query);
+    return { matches: m[1].toLowerCase() === want, media: query, onchange: null,
+      addListener: function(){}, removeListener: function(){}, addEventListener: function(){},
+      removeEventListener: function(){}, dispatchEvent: function(){ return false; } };
+  };
+  all();
+  document.addEventListener("DOMContentLoaded", all);
+  window.addEventListener("load", all);
+})();
+</script>
+<!--garden-theme:end-->
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="brand">BEE NETWORK <i>·</i> permissions &amp; vues <i>·</i> garden</div>
+<nav class="hud" aria-label="Navigation des diapositives">
+  <span class="tm" id="tm" title="s : démarrer / pause · r : remise à zéro · t : masquer"><b id="tm-el" class="num">00:00</b><i id="tm-dr" class="num">±0:00</i><span class="tmbar" aria-hidden="true"><i id="tm-bar"></i></span></span>
+  <button id="prev" aria-label="Diapositive précédente">←</button>
+  <span><b id="cur">01</b> / <span id="tot">00</span></span>
+  <button id="next" aria-label="Diapositive suivante">→</button>
+</nav>
+
+<section class="scene" id="s0" data-min="1" aria-label="Couverture">
+  <p class="eyebrow">Bee Network · séance de 20 minutes</p>
+  <h1>Le schéma est un contrat.<br>La vue est à vous.</h1>
+  <p class="lede">Deux changements sur les bases Bee Network : la permission standard devient <b>Peut modifier le contenu</b>, et les vues qui vivent sur les bases sont remplacées par <b>vos vues liées, dans vos pages</b>. Le but : garder intacts les schémas des bases en production.</p>
+  <div class="tags"><span>Permissions</span><span>Vues de contrôle</span><span>Vues liées</span><span>Schéma en production</span></div>
+  <div class="plan">
+    <div><i>3 min</i><b>Pourquoi</b>le schéma a des lecteurs</div>
+    <div><i>4 min</i><b>Ce qui change</b>deux mesures, un tableau</div>
+    <div><i>7 min</i><b>Démo</b>récupérer une vue dans sa page</div>
+    <div><i>3 min</i><b>Calendrier</b>et chemin de demande</div>
+    <div><i>3 min</i><b>Questions</b></div>
+  </div>
+</section>
+
+<section class="scene" id="s1" data-min="2" aria-label="Pourquoi">
+  <p class="eyebrow">01 · Pourquoi</p>
+  <h2>Une base en production a des lecteurs qu'on ne voit pas.</h2>
+  <p class="lede">Quand une propriété est renommée, retypée ou supprimée, Notion ne prévient personne. Les formulaires, les agents et les relevés qui lisaient cette propriété <b>cassent en silence</b>, parfois des jours plus tard.</p>
+  <div class="readers" aria-label="Lecteurs du schéma">
+    <span><b>Typeform → Herald → Notion</b> · les formulaires écrivent par nom de propriété</span>
+    <span><b>Agents Puppy</b> · synchronisent et enrichissent les fiches</span>
+    <span><b>Schema Contracts</b> · déclarent ce que chaque base garantit</span>
+    <span><b>Relevés &amp; garden</b> · les pages de pilotage lisent les propriétés</span>
+    <span><b>Vos vues liées</b> · filtres et tris portent des noms de propriétés</span>
+  </div>
+  <div class="ctxrow">
+    <div class="ctx"><b>Un schéma, N lecteurs</b><p>Changer une propriété, c'est changer le contrat pour tous ceux qui la lisent.</p></div>
+    <div class="ctx"><b>Une vue de base est partagée</b><p>Modifier son filtre modifie ce que voient tous les autres. Une vue dans votre page ne touche que vous.</p></div>
+    <div class="ctx"><b>Un changement de schéma est une Opération</b><p>Demandée, approuvée, tracée. Pas un clic sur « + » en haut d'une colonne.</p></div>
+  </div>
+</section>
+
+<section class="scene" id="s2" data-min="2" aria-label="Deux mesures">
+  <p class="eyebrow">02 · Ce qui change</p>
+  <h2>Deux mesures, une intention : séparer les données de leur structure.</h2>
+  <div class="two">
+    <div class="measure"><span class="n">A</span>
+      <h3>La permission standard devient « Peut modifier le contenu »</h3>
+      <p>Vous continuez de créer, remplir, modifier et commenter les fiches. Vous ne pouvez plus changer la structure : propriétés, vues de base, modèles, automatisations.</p>
+      <div class="from"><s>Peut modifier</s> <span>→</span> <em>Peut modifier le contenu</em></div>
+      <p class="note">Notion en anglais : <span class="mono">Can edit</span> → <span class="mono">Can edit content</span>.</p>
+    </div>
+    <div class="measure"><span class="n">B</span>
+      <h3>Sur chaque base, seules les vues de contrôle restent</h3>
+      <p>Les vues « métier » (par programme, par statut, par personne…) quittent la base. Elles vivent désormais dans vos pages, comme des <b>vues liées</b> : mêmes données, filtres à vous.</p>
+      <div class="from"><s>29 vues sur Startups Pool</s> <span>→</span> <em>quelques vues de contrôle</em></div>
+      <p class="note">Une vue de contrôle : toutes les fiches, l'audit du schéma, la santé de la base. Rien de personnel.</p>
+    </div>
+  </div>
+</section>
+
+<section class="scene" id="s3" data-min="3" aria-label="Avant / après">
+  <p class="eyebrow">03 · Concrètement</p>
+  <h2>Ce que vous pouvez encore faire — et ce qui passe par une demande.</h2>
+  <div class="switch" role="group" aria-label="Niveau de permission">
+    <button id="sw-edit" aria-pressed="false">Peut modifier (avant)</button>
+    <button id="sw-content" aria-pressed="true">Peut modifier le contenu (après)</button>
+  </div>
+  <p class="perm-col" id="perm-col">Après</p>
+  <div class="perm" id="perm" role="table" aria-label="Gestes avant / après"></div>
+  <p class="note">Les lignes marquées en orange changent. Tout le reste est identique : votre travail quotidien sur les fiches ne bouge pas.</p>
+</section>
+
+<section class="scene" id="s4" data-min="2" aria-label="Vues de base et vues liées">
+  <p class="eyebrow">04 · Où vivent les vues</p>
+  <h2>La base garde le contrôle. Les pages portent l'usage.</h2>
+  <div class="topo">
+    <div class="db">
+      <h4>Sur la base</h4>
+      <div class="name">Startups Pool</div>
+      <div class="vlist">
+        <span class="keep">Toutes les startups <i>contrôle · reste</i></span>
+        <span class="keep">Audit du schéma <i>contrôle · reste</i></span>
+        <span class="keep">Santé · fiches incomplètes <i>contrôle · reste</i></span>
+        <span class="gone">Mes startups <i>→ page perso</i></span>
+        <span class="gone">Pipeline par programme <i>→ page équipe</i></span>
+        <span class="gone">Go to IC ce mois <i>→ page de rôle</i></span>
+      </div>
+    </div>
+    <div class="arrow" aria-hidden="true">→</div>
+    <div class="pages">
+      <div class="pg"><b>Ma page</b><span class="me">Mes startups</span><span class="me">À relancer cette semaine</span></div>
+      <div class="pg"><b>Page d'équipe (Invest, Platform…)</b><span>Pipeline par programme</span><span>Revue hebdo</span></div>
+      <div class="pg"><b>Page de rôle (Schema Steward, Form Owner…)</b><span>Go to IC ce mois</span><span>Dérives à qualifier</span></div>
+    </div>
+  </div>
+  <div class="legend"><i style="color:var(--acc)">■</i> vue de contrôle, reste sur la base &nbsp; <i style="color:var(--red)">■</i> vue métier, déménage dans une page &nbsp; <i style="color:var(--blue)">■</i> vue liée personnelle</div>
+  <p class="note">Une vue liée lit et écrit les mêmes fiches que la base. Seuls le filtre, le tri, le regroupement et les propriétés visibles sont à vous. Il vous faut le droit d'édition sur la <em>page</em> qui la porte.</p>
+</section>
+
+<section class="scene dense" id="s5" data-min="2" aria-label="Inventaire des vues">
+  <p class="eyebrow">05 · Relevé du <span id="inv-date">—</span></p>
+  <h2>Ce qu'il y a à récupérer aujourd'hui.</h2>
+  <p class="lede" id="inv-lede"></p>
+  <div class="kpis" id="inv-kpis"></div>
+  <div class="bars" id="inv-bars"></div>
+  <p class="defaults" id="inv-defaults"></p>
+  <p class="note">Les formulaires Notion (vues formulaire) et les tableaux de bord posés sur une base sont comptés en contrôle : ils restent. Classement heuristique par nom et par filtre (contrôle = toutes les fiches, audit, santé ; métier = filtré par personne, statut, programme, date). La liste définitive des vues gardées est arrêtée base par base avec les rôles concernés.</p>
+</section>
+
+<section class="scene" id="s6" data-min="4" aria-label="Démo">
+  <p class="eyebrow">06 · Démo · récupérer une vue encore utilisée</p>
+  <h2>Six gestes, deux minutes par vue.</h2>
+  <p class="lede">À faire <b>avant</b> la suppression : tant que la vue existe sur la base, Notion propose de la copier. Après, il faut la reconstruire à la main.</p>
+  <div class="steps" id="steps">
+    <div class="step on"><h4>Ouvrir la page qui portera la vue</h4><p>Votre page perso, la page de votre équipe ou la page de votre rôle. Il faut pouvoir y écrire.</p></div>
+    <div class="step"><h4>Insérer une vue liée</h4><p>Taper la commande, choisir la base source dans la liste.</p><div class="k"><kbd>/vue liée</kbd><kbd>/linked view</kbd></div></div>
+    <div class="step"><h4>« Copier une vue existante »</h4><p>Notion liste les vues de la base. Choisir celle que vous utilisiez : filtres, tris, regroupement et propriétés visibles sont repris.</p></div>
+    <div class="step"><h4>Vérifier le filtre</h4><p>Ouvrir le filtre et le tri : ils sont maintenant à vous. Les modifier ne change rien pour les autres.</p></div>
+    <div class="step"><h4>Modifier une fiche depuis la vue</h4><p>Changer une valeur : c'est bien la fiche de la base qui change. Même donnée, autre fenêtre.</p></div>
+    <div class="step"><h4>Montrer le refus</h4><p>Sur la base, tenter d'ajouter une propriété avec « Peut modifier le contenu » : le message que chacun verra.</p></div>
+  </div>
+  <p class="warn"><b>Ordre des opérations.</b> Annonce → délai pour copier ses vues → bascule de la permission → suppression des vues de base. Une vue supprimée ne se copie plus.</p>
+  <p class="note">Clavier : <kbd>1</kbd>…<kbd>6</kbd> met en avant un geste pendant la démo.</p>
+</section>
+
+<section class="scene" id="s7" data-min="1" aria-label="Calendrier">
+  <p class="eyebrow">07 · Calendrier</p>
+  <h2>Trois temps, dans cet ordre.</h2>
+  <div class="tl">
+    <div class="tp"><b>Annonce</b><i>cette séance</i><p>Ce support et la page Pages sont partagés. L'inventaire des vues par base est joint.</p></div>
+    <div class="tp"><b>Vous copiez vos vues</b><i>délai d'une semaine</i><p>Chacun récupère dans sa page les vues de base qu'il utilise encore. Les équipes nomment leurs vues de contrôle.</p></div>
+    <div class="tp"><b>Bascule des permissions</b><i>J+7</i><p>« Peut modifier » devient « Peut modifier le contenu » sur chaque base Bee Network. Verrouillage des bases activé.</p></div>
+    <div class="tp"><b>Suppression des vues de base</b><i>J+14</i><p>Seules les vues de contrôle restent. Ce qui n'a pas été copié est reconstruit à la main, sur demande.</p></div>
+  </div>
+  <p class="note">Les dates exactes sont dans la page Pages de cette séance et seront rappelées sur le canal de l'équipe.</p>
+</section>
+
+<section class="scene" id="s8" data-min="1" aria-label="Chemin de demande">
+  <p class="eyebrow">08 · Et si j'ai besoin d'une propriété ?</p>
+  <h2>Le schéma change toujours — par un seul chemin.</h2>
+  <div class="flow">
+    <div class="fl"><i>1 · demander</i><b>Une entrée dans Operations</b><p>Quelle base, quelle propriété, pour quel usage, qui la lira.</p></div>
+    <div class="fl"><i>2 · vérifier</i><b>Schema Contracts</b><p>Le changement est confronté au contrat de la base et à ses lecteurs connus.</p></div>
+    <div class="fl"><i>3 · approuver</i><b>Schema Steward</b><p>Approuve les propriétés et relations. L'Architecture Approver pour une création, fusion ou retrait de base.</p></div>
+    <div class="fl"><i>4 · exécuter</i><b>Opération tracée</b><p>Le changement est appliqué, daté, et les lecteurs prévenus. Un Rapport d'opération clôt.</p></div>
+  </div>
+  <p class="note">Une demande n'est pas un refus : c'est le moyen de changer la structure sans casser ceux qui la lisent. Délai visé : la semaine.</p>
+  <p class="note">Piste, non engagée par cette séance : étendre le Bee Network · Control Center aux vues — un registre des vues de contrôle par base, le relevé des vues comme capteur, la dérive comme écart entre les deux. Détail dans la page Pages.</p>
+</section>
+
+<section class="scene" id="s9" aria-label="Questions">
+  <p class="eyebrow">09 · Questions attendues</p>
+  <h2>Ce qu'on va me demander.</h2>
+  <div class="faq">
+    <div class="qa"><b>Ma vue est partagée avec mon équipe. Où va-t-elle ?</b><p>Dans une page d'équipe, comme vue liée. Tout le monde la voit ; seuls les éditeurs de la page la modifient.</p></div>
+    <div class="qa"><b>Je perds mes filtres ?</b><p>Non, si la vue est copiée avant la suppression : filtres, tris, regroupement et colonnes sont repris.</p></div>
+    <div class="qa"><b>Je ne peux plus créer de modèle de fiche ?</b><p>Les modèles font partie de la structure. Ils se demandent comme une propriété, et sont ajoutés en quelques minutes.</p></div>
+    <div class="qa"><b>Et les automatisations ?</b><p>Même règle : structure. Les automatisations existantes continuent de tourner ; les nouvelles passent par une demande.</p></div>
+    <div class="qa"><b>Je peux encore supprimer une fiche ?</b><p>Oui. « Peut modifier le contenu » couvre créer, modifier, déplacer et supprimer des fiches.</p></div>
+    <div class="qa"><b>Pourquoi ne pas juste verrouiller la base ?</b><p>Le verrouillage est activé aussi, mais il se lève en un clic par n'importe quel éditeur. La permission tient toute seule.</p></div>
+  </div>
+</section>
+
+<section class="scene" id="s10" data-min="0.5" aria-label="À retenir">
+  <p class="eyebrow">10 · À retenir</p>
+  <h2>Trois phrases.</h2>
+  <div class="three">
+    <div>Les fiches sont à vous, la structure est un contrat.<small>Vous créez, remplissez et modifiez comme avant. Propriétés, vues de base, modèles passent par une demande.</small></div>
+    <div>Une vue, c'est une intention — elle vit dans votre page.<small>Vue liée, filtres à vous, mêmes données. Copiez-la avant la date de suppression.</small></div>
+    <div>Le schéma change toujours — par Operations.<small>Demande, vérification au contrat, approbation par le Schema Steward, exécution tracée.</small></div>
+  </div>
+  <div class="links">
+    <a href="https://app.notion.com/p/4094de339b654ba8bf74d4128a962143" target="_blank" rel="noopener">Guide UI Notion · créer ses vues ↗</a>
+    <a id="lnk-pages" href="https://app.notion.com/p/4020fcf384948105a16cc278407f44ac" target="_blank" rel="noopener">Page Pages de cette séance ↗</a>
+    <a href="https://www.notion.com/fr/help/sharing-and-permissions" target="_blank" rel="noopener">Notion · niveaux de permission ↗</a>
+  </div>
+</section>
+
+<script>
+window.__DATA__ = /*__DATA__*/{"releve":"2026-10-23","totals":{"bases":33,"views":234,"controle":50,"metier":184,"personal":22,"foreign":4,"defaults":60},"bases":[{"name":"Startups Pool","views_total":28,"views":[{"name":"Startups Pool","type":"list","kind":"metier","personal":false,"default_name":false},{"name":"Outcome","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"DASF","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"AEDIB","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"AGL - Country","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Sendemo","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"","type":"table","kind":"metier","personal":false,"default_name":true},{"name":"Gallery","type":"table","kind":"metier","personal":false,"default_name":true},{"name":"Mo","type":"table","kind":"metier","personal":true,"default_name":false},{"name":"Table","type":"table","kind":"metier","personal":false,"default_name":true},{"name":"Gallery","type":"gallery","kind":"metier","personal":false,"default_name":true},{"name":"Gallery (1)","type":"gallery","kind":"metier","personal":false,"default_name":true},{"name":"Graph par secteur","type":"chart","kind":"controle","personal":false,"default_name":false},{"name":"(…) Portfolio site","type":"gallery","kind":"metier","personal":false,"default_name":false},{"name":"","type":"dashboard","kind":"controle","personal":false,"default_name":false},{"name":"","type":"table","kind":"metier","personal":false,"default_name":true},{"name":"Jeanne","type":"table","kind":"metier","personal":true,"default_name":false},{"name":"Table","type":"table","kind":"metier","personal":false,"default_name":true},{"name":"Table (1)","type":"table","kind":"metier","personal":false,"default_name":true},{"name":"Outcome Existing Values Audit","type":"table","kind":"controle","personal":false,"default_name":false},{"name":"Protocols Existing Values Audit","type":"table","kind":"controle","personal":false,"default_name":false},{"name":"Adam (status)","type":"table","kind":"metier","personal":true,"default_name":false},{"name":"Table","type":"table","kind":"metier","personal":false,"default_name":true},{"name":"","type":"table","kind":"metier","personal":false,"default_name":true},{"name":"Startups dans le scope AEDIB","type":"chart","kind":"metier","personal":false,"default_name":false},{"name":"AI Summary","type":"gallery","kind":"controle","personal":false,"default_name":false},{"name":"Outcome (1)","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Old school memo","type":"list","kind":"controle","personal":false,"default_name":false}]},{"name":"Zone Investment","views_total":21,"views":[{"name":"All in Startups Pool","type":"table","kind":"controle","personal":false,"default_name":false},{"name":"Investee","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Investee (2)","type":"table","kind":"controle","personal":false,"default_name":false},{"name":"Gallery","type":"gallery","kind":"metier","personal":false,"default_name":true},{"name":"","type":"table","kind":"metier","personal":true,"default_name":true},{"name":"","type":"table","kind":"metier","personal":false,"default_name":true},{"name":"Table","type":"table","kind":"metier","personal":false,"default_name":true},{"name":"Mo","type":"list","kind":"metier","personal":true,"default_name":false},{"name":"ticket","type":"table","kind":"controle","personal":false,"default_name":false},{"name":"Table","type":"table","kind":"metier","personal":false,"default_name":true},{"name":"`","type":"table","kind":"controle","personal":false,"default_name":false},{"name":"","type":"table","kind":"metier","personal":false,"default_name":true},{"name":"","type":"dashboard","kind":"controle","personal":false,"default_name":false},{"name":"Outcome Migration Audit","type":"table","kind":"controle","personal":false,"default_name":false},{"name":"Protocols Migration Audit","type":"table","kind":"controle","personal":false,"default_name":false},{"name":"TEMP Sanity Check All Rows","type":"table","kind":"controle","personal":false,"default_name":false},{"name":"Process State Migration Audit","type":"table","kind":"controle","personal":false,"default_name":false},{"name":"By date","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Adam","type":"table","kind":"metier","personal":true,"default_name":false},{"name":"No Protocol","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Created august 28th","type":"table","kind":"metier","personal":false,"default_name":false}]},{"name":"Our Terms","views_total":14,"views":[{"name":"Etat de participation","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"zone","type":"table","kind":"controle","personal":false,"default_name":false},{"name":"All props","type":"table","kind":"controle","personal":false,"default_name":false},{"name":"Timeline","type":"timeline","kind":"metier","personal":false,"default_name":true},{"name":"valorisation","type":"table","kind":"controle","personal":false,"default_name":false},{"name":"???","type":"table","kind":"controle","personal":false,"default_name":false},{"name":"Form builder","type":"form_editor","kind":"controle","personal":false,"default_name":false},{"name":"Table","type":"table","kind":"metier","personal":false,"default_name":true},{"name":"Vue Coinvest (…)","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"","type":"table","kind":"metier","personal":false,"default_name":true},{"name":"Table Jeanne","type":"table","kind":"metier","personal":true,"default_name":false},{"name":"AEDIB","type":"table","kind":"controle","personal":false,"default_name":false},{"name":"Adam","type":"table","kind":"metier","personal":true,"default_name":false},{"name":"Poë-Lani","type":"table","kind":"controle","personal":false,"default_name":false}]},{"name":"Valorisation","views_total":12,"views":[{"name":"Proparco - Adam","type":"table","kind":"metier","personal":true,"default_name":false},{"name":"2026-S1","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Comité de valo - Jeanne","type":"table","kind":"metier","personal":true,"default_name":false},{"name":"reporting Visible","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Table","type":"table","kind":"metier","personal":false,"default_name":true},{"name":"Avis lead invest","type":"list","kind":"metier","personal":false,"default_name":false},{"name":"","type":"table","kind":"metier","personal":false,"default_name":true},{"name":"Avis lead platform","type":"list","kind":"metier","personal":false,"default_name":false},{"name":"Bootstrap","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"","type":"dashboard","kind":"controle","personal":false,"default_name":false},{"name":"2026-S1 (1)","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"PV post comité de valorisation","type":"table","kind":"metier","personal":false,"default_name":false}]},{"name":"ACTIVATION ROADMAPS","views_total":13,"views":[{"name":"Validation Roadmap","type":"list","kind":"metier","personal":false,"default_name":false},{"name":"Suivi BCO","type":"list","kind":"metier","personal":false,"default_name":false},{"name":"Acc. Actif","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Acc. Terminé","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Chart","type":"chart","kind":"metier","personal":false,"default_name":true},{"name":"Lead Platform Malek — Kanban","type":"board","kind":"metier","personal":true,"default_name":false},{"name":"🗄️ zArchive - Validation Roadmap","type":"list","kind":"metier","personal":false,"default_name":false},{"name":"Jeanne","type":"table","kind":"metier","personal":true,"default_name":false},{"name":"AEDIB","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Archivage BCO","type":"list","kind":"metier","personal":false,"default_name":false},{"name":"TEST LISE MIGRATION","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"(…) VUE VERIF COMMENTAIRE POST MATCH","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"(…) Suivi statuts 3 BDD","type":"table","kind":"metier","personal":false,"default_name":false}]},{"name":"Contracts","views_total":27,"views":[{"name":"Minimal","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Invest DA","type":"list","kind":"metier","personal":false,"default_name":false},{"name":"All Contracts","type":"table","kind":"controle","personal":false,"default_name":false},{"name":"Experts BCO","type":"gallery","kind":"metier","personal":false,"default_name":false},{"name":"INVEST expiration","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"STAR Expiration","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"EXPIRATION DE CONTRAT","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Mes contrats","type":"list","kind":"metier","personal":true,"default_name":false},{"name":"Autres contrats","type":"list","kind":"metier","personal":false,"default_name":false},{"name":"New contract","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Timeline","type":"calendar","kind":"metier","personal":false,"default_name":true},{"name":"Migration Admin","type":"table","kind":"controle","personal":false,"default_name":false},{"name":"Test BDC","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"All","type":"table","kind":"controle","personal":false,"default_name":false},{"name":"Statut du contrat","type":"board","kind":"metier","personal":false,"default_name":false},{"name":"🗄️ zArchive - Suivi des draft","type":"board","kind":"metier","personal":false,"default_name":false},{"name":"By Team","type":"board","kind":"controle","personal":false,"default_name":false},{"name":"Marchés publics","type":"board","kind":"metier","personal":false,"default_name":false},{"name":"Calendar View","type":"calendar","kind":"metier","personal":false,"default_name":false},{"name":"Jeanne","type":"table","kind":"metier","personal":true,"default_name":false},{"name":"Type de contrat","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"ML Dashboard Treso","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Contrats clôturés","type":"list","kind":"metier","personal":false,"default_name":false},{"name":"Expiration","type":"list","kind":"metier","personal":false,"default_name":false},{"name":"List","type":"list","kind":"metier","personal":false,"default_name":true},{"name":"Engagé non payé — Expertise","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Chronologie","type":"list","kind":"metier","personal":false,"default_name":true}]},{"name":"STOCKS","views_total":10,"views":[{"name":"Catalogue Plateforme","type":"gallery","kind":"metier","personal":false,"default_name":false},{"name":"Experts","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Suivi contractuel Experts","type":"gallery","kind":"metier","personal":false,"default_name":false},{"name":"Assessment Experts","type":"table","kind":"controle","personal":false,"default_name":false},{"name":"Répartition Briques","type":"chart","kind":"metier","personal":false,"default_name":false},{"name":"(…) Assessment post-match","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"(…) Comm experts (1)","type":"gallery","kind":"metier","personal":false,"default_name":false},{"name":"🗄️ zArchive - Table (1)","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"🗄️ zArchive - List","type":"gallery","kind":"metier","personal":false,"default_name":false},{"name":"🗄️ zArchive - Debug","type":"table","kind":"metier","personal":false,"default_name":false}]},{"name":"Members","views_total":16,"views":[{"name":"Gallery View","type":"gallery","kind":"metier","personal":false,"default_name":false},{"name":"Anniversaire","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"","type":"table","kind":"metier","personal":false,"default_name":true},{"name":"Arrivées","type":"chart","kind":"metier","personal":false,"default_name":false},{"name":"Départs","type":"chart","kind":"metier","personal":false,"default_name":false},{"name":"Tools","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Events","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Affinity Users","type":"list","kind":"metier","personal":false,"default_name":false},{"name":"Portofolio Reporting","type":"list","kind":"metier","personal":false,"default_name":false},{"name":"Gallery View (1)","type":"list","kind":"metier","personal":false,"default_name":false},{"name":"Onboarding","type":"form_editor","kind":"controle","personal":false,"default_name":false},{"name":"travel perk","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Table","type":"table","kind":"metier","personal":false,"default_name":true},{"name":"Membres actifs","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Anciens membres","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Test jeanne","type":"chart","kind":"metier","personal":true,"default_name":false}]},{"name":"Alignements","views_total":1,"views":[{"name":"Les cinq alignements","type":"table","kind":"controle","personal":false,"default_name":false}]},{"name":"Base Registry","views_total":5,"views":[{"name":"Default view","type":"table","kind":"metier","personal":false,"default_name":true},{"name":"Décision","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Lines Cockpit","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Properties Cockpit","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Viz — familles","type":"table","kind":"metier","personal":false,"default_name":false}]},{"name":"CoInvest","views_total":1,"views":[{"name":"","type":"table","kind":"metier","personal":false,"default_name":true}]},{"name":"Field Contracts","views_total":1,"views":[{"name":"❓ Questions","type":"table","kind":"metier","personal":false,"default_name":false}]},{"name":"Forms","views_total":1,"views":[{"name":"Default view","type":"list","kind":"metier","personal":false,"default_name":true}]},{"name":"Founders","views_total":9,"views":[{"name":"Overview","type":"gallery","kind":"controle","personal":false,"default_name":false},{"name":"","type":"table","kind":"metier","personal":false,"default_name":true},{"name":"Trombinoscope","type":"gallery","kind":"controle","personal":false,"default_name":false},{"name":"Gender","type":"chart","kind":"controle","personal":false,"default_name":false},{"name":"Nationality","type":"chart","kind":"controle","personal":false,"default_name":false},{"name":"","type":"table","kind":"metier","personal":false,"default_name":true},{"name":"mo","type":"table","kind":"metier","personal":true,"default_name":false},{"name":"Form builder","type":"form_editor","kind":"controle","personal":false,"default_name":false},{"name":"AEDIB","type":"table","kind":"metier","personal":false,"default_name":false}]},{"name":"Fundraise rounds","views_total":1,"views":[{"name":"","type":"table","kind":"metier","personal":false,"default_name":true}]},{"name":"Health Snapshots","views_total":1,"views":[{"name":"Default view","type":"table","kind":"metier","personal":false,"default_name":true}]},{"name":"Incidents","views_total":1,"views":[{"name":"Default view","type":"table","kind":"metier","personal":false,"default_name":true}]},{"name":"Labels","views_total":5,"views":[{"name":"","type":"table","kind":"metier","personal":false,"default_name":true},{"name":"Rec","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Investment","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"","type":"table","kind":"metier","personal":false,"default_name":true},{"name":"Table (1)","type":"table","kind":"metier","personal":false,"default_name":true}]},{"name":"Mapverse","views_total":9,"views":[{"name":"Map","type":"map","kind":"controle","personal":false,"default_name":false},{"name":"Atlas","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Program","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Table (1)","type":"table","kind":"metier","personal":false,"default_name":true},{"name":"Investment Market","type":"table","kind":"controle","personal":false,"default_name":false},{"name":"Top Countries","type":"table","kind":"controle","personal":false,"default_name":false},{"name":"Diagnostic","type":"table","kind":"controle","personal":false,"default_name":false},{"name":"MO","type":"table","kind":"metier","personal":true,"default_name":false},{"name":"Programmes","type":"list","kind":"metier","personal":false,"default_name":false}]},{"name":"Memo","views_total":1,"views":[{"name":"List","type":"list","kind":"metier","personal":false,"default_name":true}]},{"name":"Operations","views_total":2,"views":[{"name":"Présentation","type":"gallery","kind":"metier","personal":false,"default_name":false},{"name":"Default view","type":"table","kind":"metier","personal":false,"default_name":true}]},{"name":"Outcome","views_total":1,"views":[{"name":"","type":"table","kind":"metier","personal":false,"default_name":true}]},{"name":"Persona","views_total":1,"views":[{"name":"","type":"table","kind":"metier","personal":false,"default_name":true}]},{"name":"Pirate Metrics Framework","views_total":3,"views":[{"name":"","type":"board","kind":"metier","personal":false,"default_name":true},{"name":"","type":"gallery","kind":"metier","personal":false,"default_name":true},{"name":"","type":"table","kind":"metier","personal":false,"default_name":true}]},{"name":"Programs","views_total":7,"views":[{"name":"Default view","type":"table","kind":"metier","personal":false,"default_name":true},{"name":"","type":"board","kind":"metier","personal":false,"default_name":true},{"name":"Relation table","type":"table","kind":"controle","personal":false,"default_name":false},{"name":"Rollup Table","type":"table","kind":"controle","personal":false,"default_name":false},{"name":"Relation eval","type":"table","kind":"controle","personal":false,"default_name":false},{"name":"","type":"table","kind":"metier","personal":false,"default_name":true},{"name":"AI","type":"table","kind":"controle","personal":false,"default_name":false}]},{"name":"Protocols","views_total":15,"views":[{"name":"","type":"table","kind":"metier","personal":false,"default_name":true},{"name":"Process - step by step","type":"board","kind":"metier","personal":false,"default_name":false},{"name":"By Scenari","type":"board","kind":"metier","personal":false,"default_name":false},{"name":"Process as Action","type":"board","kind":"metier","personal":false,"default_name":false},{"name":"implementation state","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"","type":"table","kind":"metier","personal":false,"default_name":true},{"name":"Gallery","type":"gallery","kind":"metier","personal":false,"default_name":true},{"name":"Dev","type":"table","kind":"controle","personal":false,"default_name":false},{"name":"Workshop Inform","type":"list","kind":"controle","personal":false,"default_name":false},{"name":"Workshop Inform Table","type":"table","kind":"controle","personal":false,"default_name":false},{"name":"","type":"board","kind":"metier","personal":false,"default_name":true},{"name":"","type":"table","kind":"metier","personal":false,"default_name":true},{"name":"Board Count","type":"gallery","kind":"controle","personal":false,"default_name":false},{"name":"Process - Action","type":"board","kind":"metier","personal":false,"default_name":false},{"name":"TEMP Inversion Check - Startup Populated","type":"table","kind":"controle","personal":false,"default_name":false}]},{"name":"Releases","views_total":1,"views":[{"name":"Releases","type":"board","kind":"metier","personal":false,"default_name":false}]},{"name":"Rôles","views_total":3,"views":[{"name":"Adam","type":"table","kind":"metier","personal":true,"default_name":false},{"name":"Default view","type":"table","kind":"metier","personal":false,"default_name":true},{"name":"Par surface","type":"table","kind":"metier","personal":false,"default_name":false}]},{"name":"Scenari","views_total":3,"views":[{"name":"","type":"table","kind":"metier","personal":false,"default_name":true},{"name":"","type":"board","kind":"metier","personal":false,"default_name":true},{"name":"","type":"list","kind":"metier","personal":false,"default_name":true}]},{"name":"Schema Contracts","views_total":10,"views":[{"name":"Default view","type":"table","kind":"metier","personal":false,"default_name":true},{"name":"Startups Pool","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Founders","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Memo","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Inventaire par base","type":"table","kind":"controle","personal":false,"default_name":false},{"name":"Pilotage","type":"board","kind":"metier","personal":false,"default_name":false},{"name":"Évolutions actives","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Revue taxonomique","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Relations & rollups","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Écarts","type":"table","kind":"metier","personal":false,"default_name":false}]},{"name":"Taskforce","views_total":1,"views":[{"name":"","type":"table","kind":"metier","personal":false,"default_name":true}]},{"name":"Zone - Communication","views_total":2,"views":[{"name":"Sandbox","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Production","type":"table","kind":"metier","personal":false,"default_name":false}]},{"name":"Zone Platform","views_total":8,"views":[{"name":"Par Protocole","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Gallerie par Lead","type":"gallery","kind":"metier","personal":false,"default_name":false},{"name":"Budget","type":"chart","kind":"controle","personal":false,"default_name":false},{"name":"mo","type":"table","kind":"metier","personal":true,"default_name":false},{"name":"Jeanne","type":"table","kind":"metier","personal":true,"default_name":false},{"name":"AEIDIB","type":"table","kind":"metier","personal":false,"default_name":false},{"name":"Suivi Malek — par trimestre","type":"board","kind":"metier","personal":true,"default_name":false},{"name":"Suivi Gregoire","type":"table","kind":"metier","personal":true,"default_name":false}]}]}/*__DATA__*/;
+</script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+// s3 — permission table
+const GESTES = [
+  ["Créer, modifier, déplacer, supprimer des fiches", "ok", "ok"],
+  ["Remplir les propriétés d'une fiche", "ok", "ok"],
+  ["Commenter, mentionner, être notifié", "ok", "ok"],
+  ["Créer sa vue liée dans sa page (filtres, tris, colonnes à soi)", "ok", "ok"],
+  ["Importer ou exporter des fiches", "ok", "ok"],
+  ["Ajouter, renommer, retyper, supprimer une propriété", "ok", "ask", "→ demande dans Operations"],
+  ["Créer, modifier, supprimer une vue sur la base", "ok", "no", "les vues de contrôle sont gelées"],
+  ["Créer ou modifier un modèle de fiche", "ok", "ask", "→ demande"],
+  ["Créer ou modifier une automatisation", "ok", "ask", "→ demande"],
+  ["Changer le titre, l'icône ou la description de la base", "ok", "no", ""],
+  ["Verrouiller / déverrouiller la base", "ok", "no", ""],
+];
+const LABEL = {ok:"oui", no:"non", ask:"demande"};
+function renderPerm(after){
+  $("#perm-col").textContent = after ? "Après — Peut modifier le contenu" : "Avant — Peut modifier";
+  $("#perm").innerHTML = GESTES.map(([g,b,a,why]) => {
+    const v = after ? a : b, changed = b !== a;
+    return `<div class="pr ${changed ? "changed" : ""}" role="row"><span role="cell">${esc(g)}${changed && after && why ? `<small>${esc(why)}</small>` : ""}</span><span class="v ${v}" role="cell">${LABEL[v]}</span></div>`;
+  }).join("");
+  $("#sw-edit").setAttribute("aria-pressed", String(!after));
+  $("#sw-content").setAttribute("aria-pressed", String(after));
+}
+$("#sw-edit").addEventListener("click", () => renderPerm(false));
+$("#sw-content").addEventListener("click", () => renderPerm(true));
+renderPerm(true);
+
+// s5 — inventaire
+(function(){
+  const D = window.__DATA__;
+  if (!D || !D.bases){ $("#inv-lede").textContent = "Relevé non chargé."; return; }
+  $("#inv-date").textContent = new Date(D.releve + "T12:00:00").toLocaleDateString("fr-FR", {day:"2-digit", month:"2-digit", year:"numeric"});
+  const T = D.totals;
+  $("#inv-lede").innerHTML = `<b>${T.views}</b> vues réparties sur <b>${T.bases}</b> bases Bee Network. Environ <b>${T.metier}</b> sont des vues métier à copier dans une page ; <b>${T.controle}</b> ressemblent à des vues de contrôle.`;
+  $("#inv-kpis").innerHTML = [
+    ["acc", T.bases, "bases relevées"],
+    ["blue", T.views, "vues sur les bases"],
+    ["amber", T.metier, "vues métier · à copier"],
+    ["acc", T.controle, "vues de contrôle · candidates"],
+    ["red", T.personal, "vues filtrées sur une personne"],
+    ["", T.defaults, "vues au nom par défaut"],
+  ].map(([c,v,l]) => `<div class="kpi ${c}"><b class="num">${v}</b><span>${l}</span></div>`).join("");
+  const bases = [...D.bases].sort((a,b) => b.views_total - a.views_total);
+  const max = Math.max(1, ...bases.map(b => b.views_total));
+  $("#inv-bars").innerHTML = bases.map(b => {
+    const m = b.views.filter(v => v.kind === "metier").length, c = b.views_total - m;
+    return `<div class="bar" title="${esc(b.views.map(v => v.name || "(sans nom)").join(" · "))}"><span class="nm">${esc(b.name)}</span><span class="tr"><i class="m" style="width:${m/max*100}%"></i><i class="c" style="width:${c/max*100}%"></i></span><span class="n num">${b.views_total}</span></div>`;
+  }).join("");
+  const def = D.bases.flatMap(b => b.views.filter(v => v.default_name).map(v => `${b.name} · ${v.name || "(sans nom)"}`));
+  $("#inv-defaults").innerHTML = def.length
+    ? `<b>${def.length} vue${def.length>1?"s":""} au nom par défaut</b> (« Table », « Board », « Vue par défaut »…) : personne ne sait à qui elles servent. Elles sont supprimées sans copie sauf réclamation. ${esc(def.slice(0,8).join(" · "))}${def.length>8?" …":""}`
+    : `Aucune vue au nom par défaut : chaque vue a un nom qui dit son usage.`;
+})();
+
+// s6 — steps highlight (click or keys 1-6)
+const steps = [...document.querySelectorAll("#steps .step")];
+function setStep(i){ steps.forEach((s,j) => s.classList.toggle("on", i===j)); }
+steps.forEach((s,i) => s.addEventListener("click", () => setStep(i)));
+
+// nav — nearest-top tracking (tall scenes never hit a 50% IO threshold)
+const scenes = [...document.querySelectorAll(".scene")];
+$("#tot").textContent = String(scenes.length).padStart(2, "0");
+let current = 0;
+function setHud(i){ current = i; $("#cur").textContent = String(i+1).padStart(2,"0"); $("#progress").style.width = ((i+1)/scenes.length*100)+"%"; }
+function nearestScene(){ let best = 0, bd = Infinity; scenes.forEach((s,i) => { const d = Math.abs(s.getBoundingClientRect().top); if (d < bd){ bd = d; best = i; } }); return best; }
+let tick = false;
+addEventListener("scroll", () => { if (tick) return; tick = true; requestAnimationFrame(() => { tick = false; setHud(nearestScene()); }); }, {passive:true});
+const go = d => { const i = Math.max(0, Math.min(scenes.length-1, current+d)); setHud(i); scenes[i].scrollIntoView({behavior:"smooth"}); };
+$("#next").addEventListener("click", () => go(1));
+$("#prev").addEventListener("click", () => go(-1));
+addEventListener("keydown", e => {
+  if (e.target && e.target.matches && e.target.matches("button,a,input")) return;
+  if (["ArrowDown","ArrowRight","PageDown"," "].includes(e.key)){ e.preventDefault(); go(1); }
+  if (["ArrowUp","ArrowLeft","PageUp"].includes(e.key)){ e.preventDefault(); go(-1); }
+  if (/^[1-6]$/.test(e.key) && current === scenes.indexOf($("#s6"))) setStep(Number(e.key)-1);
+  if (e.key === "s" || e.key === "S") timer.toggle();
+  if (e.key === "r" || e.key === "R") timer.reset();
+  if (e.key === "t" || e.key === "T") timer.show(!timer.visible);
+});
+setHud(0);
+
+// minuteur de dérive — budget par scène (data-min), écart = écoulé − cumul planifié à l'entrée de la scène
+const timer = (() => {
+  const KEY = "bnp-timer", el = $("#tm"), elEl = $("#tm-el"), drEl = $("#tm-dr"), bar = $("#tm-bar");
+  const budget = scenes.map(sc => sc.dataset.min ? Number(sc.dataset.min) * 60000 : 0);
+  const planned = budget.map((_, i) => budget.slice(0, i).reduce((a, b) => a + b, 0));
+  let st = {startAt: null, accum: 0, visible: true};
+  try { st = {...st, ...JSON.parse(sessionStorage.getItem(KEY) || "{}")}; } catch (e) {}
+  const save = () => { try { sessionStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+  const elapsed = () => st.accum + (st.startAt ? Date.now() - st.startAt : 0);
+  const fmt = ms => { const s = Math.round(Math.abs(ms) / 1000); return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`; };
+  function render(){
+    // écart : négatif = arrivé en avance sur la scène, positif = budget de la scène dépassé, ±0 dans le budget
+    const e = elapsed(), p0 = planned[current], p1 = p0 + budget[current];
+    const drift = e < p0 ? e - p0 : (budget[current] && e > p1) ? e - p1 : 0;
+    elEl.textContent = fmt(e).padStart(5, "0");
+    drEl.textContent = (drift < -500 ? "−" : drift > 500 ? "+" : "±") + fmt(drift);
+    el.classList.toggle("on", !!st.startAt || st.accum > 0);
+    el.classList.toggle("paused", !st.startAt && st.accum > 0);
+    el.classList.toggle("late", drift > 60000 && drift <= 180000);
+    el.classList.toggle("verylate", drift > 180000);
+    const b = budget[current];
+    bar.parentElement.style.visibility = b ? "visible" : "hidden";
+    if (b) bar.style.width = Math.max(0, Math.min(100, (e - planned[current]) / b * 100)) + "%";
+  }
+  const api = {
+    get visible(){ return st.visible; },
+    toggle(){ if (st.startAt){ st.accum += Date.now() - st.startAt; st.startAt = null; } else { st.startAt = Date.now(); } save(); render(); },
+    reset(){ st.startAt = null; st.accum = 0; save(); render(); },
+    show(v){ st.visible = v; el.classList.toggle("hide", !v); save(); },
+  };
+  el.addEventListener("click", () => api.toggle());
+  api.show(st.visible !== false);
+  setInterval(render, 500); render();
+  return api;
+})();
+</script>
+<!--notion-links:start-->
+<style>.nl{color:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}.nl::after{content:" \2197";font-size:.8em;opacity:.55}.nl:hover,.nl:focus-visible{text-decoration-style:solid;opacity:1;outline:none}.nl:hover::after{opacity:1}</style>
+<script>window.__NOTION_LINKS__ = [{"name": "Startups Pool", "url": "https://app.notion.com/p/67853899c6ff4e78aeb2f25b0875b601", "aliases": []}, {"name": "Zone Investment", "url": "https://app.notion.com/p/fe5715570ac747a4aa5452cc3cc9e628", "aliases": []}, {"name": "Zone Platform", "url": "https://app.notion.com/p/9c0c831726e34ff99de32607e779d2c3", "aliases": []}, {"name": "Founders", "url": "https://app.notion.com/p/13619a07ff444d05bbee168b31ff7260", "aliases": []}, {"name": "Memo", "url": "https://app.notion.com/p/96a2609ee4e44a01ae4841dd03672bc4", "aliases": []}, {"name": "Fundraise rounds", "url": "https://app.notion.com/p/2cb0fcf38494809793dfe911dbf79ead", "aliases": []}, {"name": "Our Terms", "url": "https://app.notion.com/p/2840fcf3849480218e57f942e78274e9", "aliases": []}, {"name": "CoInvest", "url": "https://app.notion.com/p/2e00fcf3849480298582c7bd72e3e332", "aliases": []}, {"name": "Valorisation", "url": "https://app.notion.com/p/2840fcf3849480d3b6eccb41715cbd71", "aliases": []}, {"name": "ACTIVATION ROADMAPS", "url": "https://app.notion.com/p/20f0fcf3849480cea08ac121ee8c6f9d", "aliases": ["Activation Roadmaps"]}, {"name": "Contracts", "url": "https://app.notion.com/p/2080fcf384948027bc4fdd3f1a11b5e3", "aliases": []}, {"name": "Zone - Communication", "url": "https://app.notion.com/p/1c70fcf3849480caa46bde43c221d665", "aliases": ["Zone · Communication"]}, {"name": "STOCKS", "url": "https://app.notion.com/p/20f0fcf38494809b881de5ea5c91bfaf", "aliases": []}, {"name": "Labels", "url": "https://app.notion.com/p/29ab6a35591e45f592eca77fd8b1b682", "aliases": []}, {"name": "Taskforce", "url": "https://app.notion.com/p/2fb0fcf3849480728cd6f141b07251d9", "aliases": ["TeamOwner"]}, {"name": "Programs", "url": "https://app.notion.com/p/42299f2803934484ac1abe3b193bc895", "aliases": ["Programmes"]}, {"name": "Mapverse", "url": "https://app.notion.com/p/c4c8efef870e43c298cbd6344b8fb739", "aliases": []}, {"name": "Scenari", "url": "https://app.notion.com/p/90a81b75c2dd461aafedc1860780b50a", "aliases": []}, {"name": "Protocols", "url": "https://app.notion.com/p/d44452661fb84329a45024735b5eed09", "aliases": []}, {"name": "Persona", "url": "https://app.notion.com/p/23e3aaea352c4dba824cedd4d95d2bb8", "aliases": ["Sendemo Persona Classification"]}, {"name": "Outcome", "url": "https://app.notion.com/p/15b0fcf3849480b4b1daed8687ca054b", "aliases": []}, {"name": "Pirate Metrics Framework", "url": "https://app.notion.com/p/023399460c1d4888bbe63a9c3a938dbf", "aliases": ["Data Driven Metrics Framework"]}, {"name": "Base Registry", "url": "https://app.notion.com/p/57ec93d750894e35a235cb2def898a9a", "aliases": []}, {"name": "Schema Contracts", "url": "https://app.notion.com/p/b402cf7695dc422ca847f61ef3a6f9cd", "aliases": []}, {"name": "Forms", "url": "https://app.notion.com/p/b292d77766c040a69baf24e4f6d62d75", "aliases": []}, {"name": "Field Contracts", "url": "https://app.notion.com/p/777bdb05d0a14871a67f14bde32f3464", "aliases": []}, {"name": "Operations", "url": "https://app.notion.com/p/06606f047537434f9b4e44f11b31f3b3", "aliases": []}, {"name": "Releases", "url": "https://app.notion.com/p/de91feac9f644bfca7b4bd6535c43170", "aliases": []}, {"name": "Incidents", "url": "https://app.notion.com/p/f505998cf2594842a412c806b08c6395", "aliases": []}, {"name": "Health Snapshots", "url": "https://app.notion.com/p/329ea747d48f4dd38512280f53886974", "aliases": []}, {"name": "Rôles", "url": "https://app.notion.com/p/7c954592eeb342618d408cb8e8de350b", "aliases": []}, {"name": "Alignements", "url": "https://app.notion.com/p/3d60fcf3849480b9b683fbc399b9bae7", "aliases": []}, {"name": "Pages", "url": "https://app.notion.com/p/1ad0fcf3849480219903ea0f2f8623e3", "aliases": ["Docs - lab", "Doc - lab", "Doc-lab", "Docs-lab"]}, {"name": "Compass", "url": "https://app.notion.com/p/6eec446fce1a40a1ab14efb34bad27e9", "aliases": []}, {"name": "Members", "url": "https://app.notion.com/p/550eb00f314f4f20a3ffd2cb9f5504de", "aliases": []}];
+(function(){
+  const T = window.__NOTION_LINKS__ || [];
+  if (!T.length || !document.body) return;
+  const url = new Map(); const names = [];
+  T.forEach(l => [l.name, ...(l.aliases || [])].forEach(n => { url.set(n, {u: l.url, k: l.name}); names.push(n); }));
+  names.sort((a, b) => b.length - a.length);
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const RX = new RegExp("(?<![\\p{L}\\p{N}_])(" + names.map(esc).join("|") + ")(?![\\p{L}\\p{N}_])(?!\\s+(?:Control\\s+Center|Operator))", "gu");
+  const SKIP = "a,button,[role=button],script,style,svg,textarea,input,select,option,label,title,code,pre,[data-nolink],.nl";
+  const SCOPE = ".scene,section,aside,dialog,[role=dialog],[data-scope],[aria-live],#panel,#detail,.panel,.detail,body";
+  function walk(root){
+    const seen = new Map();  // scope → names already linked in it (read from the DOM once per pass)
+    const has = (scope, k) => { let s = seen.get(scope);
+      if (!s){ s = new Set([...scope.querySelectorAll("a.nl")].filter(a => a.parentElement.closest(SCOPE) === scope).map(a => a.dataset.k)); seen.set(scope, s); }
+      return s.has(k); };
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n => {
+      const p = n.parentElement; if (!p || p.closest(SKIP)) return NodeFilter.FILTER_REJECT;
+      RX.lastIndex = 0; return RX.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP; }});
+    const nodes = []; while (tw.nextNode()) nodes.push(tw.currentNode);
+    nodes.forEach(n => {
+      const scope = n.parentElement.closest(SCOPE) || document.body;
+      const s = n.nodeValue; let last = 0, out = null; RX.lastIndex = 0; let m;
+      while ((m = RX.exec(s))){
+        const hit = url.get(m[1]); if (!hit || has(scope, hit.k)) continue;
+        seen.get(scope).add(hit.k);
+        out = out || document.createDocumentFragment();
+        out.append(s.slice(last, m.index));
+        const a = document.createElement("a"); a.className = "nl"; a.href = hit.u; a.target = "_blank"; a.rel = "noopener";
+        a.dataset.k = hit.k; a.title = "Ouvrir « " + hit.k + " » dans Notion"; a.textContent = m[1];
+        a.addEventListener("click", e => e.stopPropagation());
+        out.append(a); last = m.index + m[0].length;
+      }
+      if (out){ out.append(s.slice(last)); n.replaceWith(out); }
+    });
+  }
+  // Inside the Notion app (desktop/mobile), an https link opens the web browser first, which then
+  // hands over to the app. Rewrite Notion links to the notion:// scheme there so they open directly.
+  const UA = navigator.userAgent || "";
+  const IN_APP = /\bNotion\/\d/i.test(UA) || /Electron\//.test(UA);
+  const NRX = /^https:\/\/(?:app\.notion\.com|www\.notion\.so|notion\.so)\/(?:p\/)?([^?#]+)(.*)$/;
+  // DISABLED 2026-10-02: notion:// links are blocked inside Notion embeds (links stopped working in the app).
+  function toApp(root){
+    if (!IN_APP) return;
+    root.querySelectorAll('a[href*="notion.com/"],a[href*="notion.so/"]').forEach(a => {
+      const m = a.getAttribute("href").match(NRX); if (!m) return;
+      a.setAttribute("href", "notion://www.notion.so/" + m[1] + m[2]); a.removeAttribute("target");
+    });
+  }
+  let t = null;
+  const run = () => { t = null; obs.disconnect(); try { walk(document.body); } finally { obs.observe(document.body, {childList: true, subtree: true, characterData: true}); } };
+  const obs = new MutationObserver(() => { if (!t) t = setTimeout(run, 250); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else setTimeout(run, 0);
+})();
+</script>
+<!--notion-links:end-->
+</body>
+</html>

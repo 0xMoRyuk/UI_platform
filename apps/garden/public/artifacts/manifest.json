@@ -1,5 +1,5 @@
 {
-  "synced_at": "2026-10-15T09:15:30.541Z",
+  "synced_at": "2026-11-02T15:10:42.909Z",
   "domains": [
     {
       "id": "puppy",
@@ -43,14 +43,14 @@
       "id": "fcc-form-owner",
       "domain": "puppy",
       "title": "Le capitaine du formulaire",
-      "description": "Prise de poste du Form Owner en 7 scènes : le rôle, le cockpit, le tour quotidien, les six verbes, le parc de formulaires, les limites, le journal. Relevé du 02/10.",
-      "date": "2026-10-02",
+      "description": "Prise de poste du Form Owner en 7 scènes : le rôle, le cockpit, le tour quotidien, les six verbes, le parc de formulaires, les limites, le journal. Relevé du 02/11/2026.",
+      "date": "2026-11-02",
       "source": "garden/assets/fcc-form-owner.html",
       "file": "fcc-form-owner.html",
-      "generator": "Claude Code · rôle Notion, note-joueur et lecture des bases Forms / Field Contracts, 02/10/2026",
+      "generator": "Claude Code · scripts/garden-form-owner · rôle Notion, note-joueur, lecture Forms / Field Contracts / Operations du 02/11/2026",
       "sensitivity": "internal",
-      "bytes": 73325,
-      "sha256": "47c45a299ec5"
+      "bytes": 73572,
+      "sha256": "4cbf039067a7"
     },
     {
       "id": "bee-network-bases",
@@ -166,8 +166,8 @@
       "file": "lab-ca-2026-11.html",
       "generator": "Claude Code · busta-garden (registre Puppy, rapport GCP du 05/10, base Valorisation, Pages)",
       "sensitivity": "internal",
-      "bytes": 55913,
-      "sha256": "2a282176c319"
+      "bytes": 55925,
+      "sha256": "442a24810ca7"
     },
     {
       "id": "horacia-bench-pitch",
@@ -249,6 +249,48 @@
       "sensitivity": "internal",
       "bytes": 35323,
       "sha256": "07889e81db4f"
+    },
+    {
+      "id": "bee-network-permissions",
+      "domain": "puppy",
+      "title": "Bee Network — le schéma est un contrat, la vue est à vous",
+      "description": "Support de la séance de 20 min : permission standard « Peut modifier le contenu » et vues de base remplacées par des vues liées dans les pages (seules les vues de contrôle restent). Avant/après interactif, relevé des vues du 23/10 (33 bases, 234 vues), démo en six gestes, calendrier, chemin de demande. Mise en page visio MacBook Air. Agrégats et noms de vues seulement.",
+      "date": "2026-10-26",
+      "source": "garden/assets/bee-network-permissions.html",
+      "file": "bee-network-permissions.html",
+      "generator": "Claude Code · scripts/garden-permissions/ (page.html + build.py, relevé vues-inventaire-2026-10-23.json)",
+      "sensitivity": "internal",
+      "bytes": 72361,
+      "sha256": "6df4488546d8"
+    },
+    {
+      "id": "bee-network-one-more-thing",
+      "domain": "puppy",
+      "title": "Bee Network — One more thing",
+      "description": "Séquence animée de 57 s pour le CA du 23/11/2026, qui se résout en single pager interactif : six fonctionnalités de Bee Network, sur le relevé commun du 14/10/2026.",
+      "date": "2026-11-01",
+      "source": "garden/assets/bee-network-one-more-thing.html",
+      "file": "bee-network-one-more-thing.html",
+      "generator": "Claude Code · scripts/bee-network-one-more-thing/ (build.py + page.tpl.html) · relevé commun scripts/bee-network-releve",
+      "sensitivity": "internal",
+      "bytes": 51880,
+      "sha256": "df6b3b4a20e2"
+    },
+    {
+      "id": "pages-navigation",
+      "domain": "puppy",
+      "title": "Retrouver une page dans Pages — la navigation expliquée",
+      "description": "Comment on retrouve une page dans Pages et Compass : le trajet (accueil du centre, ◁ ▷, index, Hub), les cinq propriétés (Centre principal et Ordre à la main ; Hub, Accueil du centre et Navigation calculés), l'Ordre et les parcours des 8 centres, les index des flux, quatre recettes, et ce que l'audit du 02/11/2026 a corrigé. Relevé API Notion du 02/11/2026.",
+      "date": "2026-11-02",
+      "source": "garden/assets/pages-navigation.html",
+      "file": "pages-navigation.html",
+      "generator": "Claude Code · relevé API Notion de Pages et Compass, 02/11/2026 15 h ; page écrite par busta-garden",
+      "sensitivity": "internal",
+      "audiences": [
+        "observe"
+      ],
+      "bytes": 56096,
+      "sha256": "c8ec126589b0"
     }
   ]
 }

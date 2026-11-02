@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bee Network — One more thing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,500&display=swap">
+<style>
+/* La scène garde la charte Digital Africa dans les deux thèmes ; seul le fond de page suit le thème. */
+:root{--navy:#2E3466;--deep:#171B3A;--yellow:#F7C338;--magenta:#D8407E;--orange:#E8742C;--white:#fff;--soft:#C9CCE3;--page:#0F1228;--page-ink:#C9CCE3;--font:"Montserrat","Segoe UI",system-ui,sans-serif}
+@media (prefers-color-scheme:light){:root{--page:#E6E7EF;--page-ink:#2E3466}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--page);font-family:var(--font);overflow-x:hidden}
+#fit{position:relative;background:#0F1228;width:100%;height:100vh;height:100dvh;display:grid;place-items:center;overflow:hidden}
+#frame{position:relative;overflow:hidden;background:radial-gradient(120% 120% at 58% 42%,#333A73 0%,var(--navy) 38%,var(--deep) 100%);box-shadow:0 20px 70px rgba(0,0,0,.35)}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stage{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;color:#fff;pointer-events:none}
+.panel{position:absolute;left:72px;top:176px;width:560px;visibility:hidden}
+.kick{display:inline-block;background:var(--magenta);color:#fff;font-weight:800;font-size:15px;letter-spacing:.16em;text-transform:uppercase;padding:7px 13px;border-radius:4px;margin-bottom:26px}
+.panel h2{margin:0 0 22px;font-weight:900;font-size:62px;line-height:1.04;letter-spacing:-.022em}
+.panel p{margin:0 0 34px;font-weight:500;font-size:23px;line-height:1.38;color:#E7E9F6;max-width:520px}
+.w{display:inline-block;will-change:transform,opacity;white-space:pre}
+.nums{display:flex;gap:46px}
+.num b{display:block;font-weight:900;font-size:82px;line-height:1;color:var(--yellow);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.num span{display:block;margin-top:9px;font-weight:600;font-size:18px;color:#fff}
+#open{position:absolute;inset:0;display:grid;place-items:center;text-align:center;visibility:hidden}
+#open h1{margin:0;font-weight:900;font-size:136px;letter-spacing:-.035em;line-height:1}
+#open h1 .l{display:inline-block;white-space:pre}
+#open .by{display:block;margin-top:22px;font-weight:700;font-size:25px;letter-spacing:.34em;text-transform:uppercase;color:var(--yellow)}
+#end{position:absolute;inset:0;visibility:hidden}
+#end header{position:absolute;left:0;right:0;top:30px;text-align:center}
+#end .ek{font-weight:800;font-size:15px;letter-spacing:.3em;text-transform:uppercase;color:var(--yellow)}
+#end h2{margin:6px 0 0;font-weight:900;font-size:50px;letter-spacing:-.022em;line-height:1.08}
+.card{position:absolute;width:376px;height:186px;padding:17px 20px;background:rgba(255,255,255,.965);color:var(--navy);border-radius:13px;border-top:6px solid var(--magenta);box-shadow:0 12px 30px rgba(10,12,40,.32);cursor:pointer;pointer-events:none;transition:box-shadow .2s,outline-color .2s;outline:3px solid transparent;outline-offset:2px;text-align:left;font:inherit;display:block}
+.card.on{outline-color:var(--yellow);box-shadow:0 18px 44px rgba(10,12,40,.5)}
+.card h3{margin:0;font-weight:800;font-size:21px;line-height:1.14;letter-spacing:-.01em}
+.card .fig{margin:6px 0 3px;font-weight:900;font-size:38px;line-height:1;color:var(--magenta);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.card .fig small{font-weight:700;font-size:15px;letter-spacing:0;color:var(--navy);margin-left:5px}
+.card p{margin:0;font-weight:500;font-size:15.5px;line-height:1.3;color:#3A3F6E}
+.band{position:absolute;left:72px;right:72px;top:792px;height:50px;display:flex;align-items:center;justify-content:space-between;gap:22px;font-size:17px;font-weight:600;color:#fff}
+.band b{color:var(--yellow);font-weight:800}
+.cta{pointer-events:none;display:inline-flex;align-items:center;gap:9px;background:var(--yellow);color:var(--navy);font-weight:800;font-size:17px;padding:12px 22px;border-radius:9px;text-decoration:none;white-space:nowrap}
+.cta:hover{background:#FFD65C}.cta:focus-visible,.card:focus-visible,#bar button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.src{position:absolute;right:72px;top:848px;font-size:12.5px;font-weight:500;color:var(--soft)}
+#bar{position:absolute;left:0;right:0;bottom:0;height:42px;display:flex;align-items:center;gap:10px;padding:0 14px;background:linear-gradient(transparent,rgba(9,11,33,.82));transition:opacity .35s;z-index:3;color:#fff}
+#bar.idle{opacity:0}
+#bar button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:6px;font:700 13px var(--font);height:28px;min-width:32px;padding:0 9px;cursor:pointer}
+#bar button:hover{background:rgba(255,255,255,.28)}#bar button[aria-pressed=true]{background:var(--yellow);color:var(--navy)}
+#chap{flex:1;display:flex;gap:3px;height:22px;align-items:center;cursor:pointer;touch-action:none;min-width:0}
+.seg{position:relative;height:5px;background:rgba(255,255,255,.26);border-radius:3px;overflow:hidden;min-width:0}
+.seg i{position:absolute;inset:0;width:0;background:var(--yellow)}
+#list{display:none;padding:24px 16px 48px;color:var(--page-ink)}
+#list h2{font-size:21px;margin:0 0 12px}#list ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}#list b{display:block}#list li{font-size:15px;line-height:1.35}
+@media (max-width:720px){#fit{height:auto;padding:0}#list{display:block}#bar{height:36px;padding:0 6px;gap:5px}#bar .opt{display:none}}
+@media print{@page{size:1600px 900px;margin:0}html,body{background:#2E3466}#bar,#list{display:none!important}#fit{height:900px}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}#fit{width:1600px;display:block}#frame{width:1600px!important;height:900px!important;background:#2E3466!important;box-shadow:none}#stage{transform:none!important}}
+</style>
+<!--garden-theme:start-->
+<script>
+(function(){
+  var q = null; try { q = new URLSearchParams(location.search).get("theme"); } catch (e) {}
+  var h = location.hostname || "";
+  // 2026-10-13 (Mo : « Set light theme default ») : clair partout par défaut, garden compris ;
+  // ?theme=dark force le sombre. L'hôte n'est plus lu (gardé pour un retour éventuel à la règle par hôte).
+  var dark = (q === "dark" || q === "light") ? q === "dark" : false;
+  var want = dark ? "dark" : "light";
+  document.documentElement.setAttribute("data-garden-theme", want);
+  var RX = /\(\s*prefers-color-scheme\s*:\s*(dark|light)\s*\)/gi;
+  function rewrite(text){
+    return text.split(",").map(function(item){
+      var off = false;
+      var out = item.replace(RX, function(_, m){ if (m.toLowerCase() !== want) off = true; return "(min-width:0px)"; });
+      return off ? "not all" : out.trim();
+    }).join(", ");
+  }
+  function fix(rules){
+    for (var i = 0; i < rules.length; i++){
+      var r = rules[i];
+      if (r.media && r.media.mediaText && /prefers-color-scheme/i.test(r.media.mediaText)) r.media.mediaText = rewrite(r.media.mediaText);
+      if (r.cssRules) fix(r.cssRules);
+    }
+  }
+  var done = new WeakSet();
+  function all(){
+    for (var i = 0; i < document.styleSheets.length; i++){
+      var sh = document.styleSheets[i]; if (done.has(sh)) continue;
+      try { fix(sh.cssRules); done.add(sh); } catch (e) {}
+    }
+  }
+  var mm = window.matchMedia && window.matchMedia.bind(window);
+  if (mm) window.matchMedia = function(query){
+    var m = /prefers-color-scheme\s*:\s*(dark|light)/i.exec(query || "");
+    if (!m) return mm(query);
+    return { matches: m[1].toLowerCase() === want, media: query, onchange: null,
+      addListener: function(){}, removeListener: function(){}, addEventListener: function(){},
+      removeEventListener: function(){}, dispatchEvent: function(){ return false; } };
+  };
+  all();
+  document.addEventListener("DOMContentLoaded", all);
+  window.addEventListener("load", all);
+})();
+</script>
+<!--garden-theme:end-->
+</head>
+<body>
+<div id="fit"><div id="frame" role="region" aria-label="Bee Network, one more thing : animation interactive">
+  <canvas id="cv" aria-hidden="true"></canvas>
+  <div id="stage" data-nolink></div>
+  <div id="bar">
+    <button id="pp" title="Lecture ou pause (espace)" aria-label="Lecture ou pause">❚❚</button>
+    <div id="chap" role="slider" aria-label="Avancement de l'animation" tabindex="0" aria-valuemin="0"></div>
+    <button id="re" class="opt" title="Rejouer (R)">↺</button>
+    <button id="st" class="opt" title="Pas à pas pour présenter (P) : s'arrête à la fin de chaque séquence, → pour avancer" aria-pressed="false">Pas à pas</button>
+    <button id="fs" class="opt" title="Plein écran (F)">⛶</button>
+  </div>
+</div></div>
+<section id="list"></section>
+<script>
+"use strict";
+const D={"asof":"2026-10-14","nodes":[{"n":"Action","r":24,"x":731,"y":382,"h":2},{"n":"ACTIVATION ROADMAPS","r":499,"x":253,"y":317,"h":1},{"n":"Activités AEDIB","r":7,"x":211,"y":499,"h":2},{"n":"Agent docs","r":231,"x":350,"y":652,"h":4},{"n":"Annuaire des experts","r":58,"x":159,"y":419,"h":2},{"n":"Calls Expert","r":4,"x":733,"y":157,"h":3},{"n":"CoInvest","r":36,"x":768,"y":514,"h":3},{"n":"Contracts","r":435,"x":149,"y":328,"h":2},{"n":"Dépenses Perk/Spendesk AEDIB","r":71,"x":298,"y":558,"h":2},{"n":"Event - Missions DA","r":304,"x":473,"y":125,"h":2},{"n":"Founders","r":2484,"x":575,"y":246,"h":1},{"n":"Fundraise rounds","r":14,"x":520,"y":578,"h":2},{"n":"Labels","r":184,"x":492,"y":502,"h":1},{"n":"Mapverse","r":260,"x":388,"y":208,"h":1},{"n":"Memo","r":6584,"x":625,"y":314,"h":1},{"n":"Milestones plateform","r":11,"x":582,"y":152,"h":2},{"n":"Our Terms","r":86,"x":305,"y":464,"h":1},{"n":"Outcome","r":9,"x":488,"y":207,"h":1},{"n":"Patch","r":24,"x":696,"y":468,"h":2},{"n":"Persona","r":15,"x":721,"y":291,"h":2},{"n":"Pirate Metrics Framework","r":7,"x":56,"y":379,"h":3},{"n":"Plan d'action - communication experts","r":50,"x":293,"y":73,"h":3},{"n":"Programmes","r":29,"x":258,"y":173,"h":2},{"n":"Protocols","r":31,"x":627,"y":393,"h":1},{"n":"Scenari","r":5,"x":407,"y":585,"h":2},{"n":"Sendemo","r":5,"x":669,"y":211,"h":2},{"n":"Startups Pool","r":4467,"x":440,"y":355,"h":0},{"n":"STOCKS","r":200,"x":184,"y":242,"h":2},{"n":"TeamOwner","r":10,"x":622,"y":537,"h":2},{"n":"Tips voyage","r":5,"x":360,"y":132,"h":2},{"n":"Valorisation","r":233,"x":578,"y":462,"h":1},{"n":"Zone - Communication","r":53,"x":255,"y":396,"h":1},{"n":"Zone Investment","r":4470,"x":392,"y":503,"h":1},{"n":"Zone Platform","r":81,"x":302,"y":248,"h":1}],"edges":[[0,23],[1,2],[1,4],[1,7],[1,8],[1,26],[1,27],[1,33],[4,27],[5,27],[6,11],[7,22],[7,27],[9,13],[9,22],[10,13],[10,19],[10,26],[11,16],[11,32],[12,26],[12,28],[12,32],[13,22],[13,25],[13,26],[13,27],[13,29],[14,26],[14,30],[15,33],[16,26],[16,30],[16,32],[16,33],[17,26],[18,23],[19,25],[20,24],[21,27],[23,24],[23,26],[23,28],[26,30],[26,31],[26,32],[26,33],[30,32],[30,33],[31,33]],"sp":26,"dots":[[30,0],[13,4],[14,2],[33,0],[30,0],[27,2],[14,0],[26,11],[32,3],[6,0],[26,11],[1,1],[32,0],[27,7],[14,10],[16,0],[16,0],[23,2],[27,3],[20,10],[1,1],[14,11],[23,2],[3,8],[23,5],[32,0],[17,10],[1,5],[1,2],[30,0],[13,4],[23,3],[26,4],[30,0],[1,0],[1,1],[13,4],[13,0],[30,10],[14,3],[27,9],[30,6],[1,1],[32,0],[32,9],[13,1],[26,0],[22,6],[23,2],[16,0],[33,5],[32,12],[32,0],[16,11],[24,2],[33,5],[27,12],[33,1],[20,10],[33,10],[3,9],[26,5],[23,2],[23,2],[1,1],[30,6],[32,6],[30,1],[26,6],[26,12],[1,5],[30,0],[26,0],[0,2],[22,3],[27,7],[26,10],[30,0],[30,3],[26,8],[13,4],[27,12],[3,6],[13,4],[16,11],[30,2],[1,1],[26,0],[16,12],[33,0],[32,12],[33,6],[23,2],[14,6],[33,5],[32,2],[23,2],[12,9],[16,0],[13,4],[30,6],[26,8],[12,9],[27,1],[23,2],[26,0],[32,0],[1,7],[3,8],[27,12],[10,3],[26,0],[14,5],[16,6],[3,8],[13,4],[32,0],[30,6],[27,5],[26,8],[30,0],[32,2],[26,3],[13,4],[32,6],[26,11],[26,8],[30,5],[30,0],[1,1],[26,5],[13,4],[32,6],[26,3],[13,4],[23,3],[19,4],[30,3],[16,3],[13,4],[16,0],[13,4],[1,1],[32,0],[32,3],[1,3],[33,6],[14,6],[1,7],[23,2],[13,5],[19,11],[33,1],[1,7],[10,3],[30,2],[32,8],[26,2],[26,0],[33,9],[27,7],[13,4],[32,2],[30,9],[32,0],[10,3],[33,8],[32,6],[17,10],[33,0],[30,0],[22,1],[33,0],[32,1],[1,1],[26,0],[27,7],[13,11],[32,0],[30,0],[12,9],[27,10],[22,6],[1,1],[14,6],[13,4],[10,4],[13,4],[11,0],[27,7],[1,9],[22,1],[13,4],[13,4],[33,0],[27,7],[33,11],[32,4],[32,3],[33,0],[23,2],[33,10],[30,0],[26,6],[13,4],[32,0],[1,1],[33,0],[20,9],[27,3],[26,8],[33,11],[24,2],[26,5],[26,11],[20,10],[23,2],[1,9],[24,2],[32,8],[26,5],[32,6],[27,1],[14,7],[27,9],[27,7],[27,7],[23,3],[33,1],[1,1],[26,9],[33,9],[27,7],[10,11],[26,1],[16,0],[3,2],[14,3],[1,1],[16,3],[30,0],[33,5],[28,3],[27,12],[22,1],[17,9],[30,8],[30,3],[27,1],[27,1],[27,12],[30,0],[23,2],[30,0],[32,0],[3,8],[14,6],[28,3],[33,3],[10,5],[12,9],[16,0],[30,0],[31,6],[27,2],[23,2],[30,0],[27,7],[1,1],[31,9],[32,0],[27,5],[30,10],[22,5],[33,1],[3,8],[13,4],[23,2],[10,3],[13,0],[30,0],[33,0],[16,0],[30,10],[13,11],[27,0],[16,1],[30,0],[14,0],[22,1],[26,3],[16,0],[30,8],[16,9],[1,0],[1,7],[30,0],[23,2],[13,4],[27,7],[3,8],[30,10],[30,0],[12,5],[27,2],[32,3],[13,0],[33,0],[33,0],[23,2],[1,1],[27,2],[23,2],[1,1],[33,5],[30,0],[1,3],[32,2],[22,1],[26,6],[30,0],[30,5],[1,6],[27,7],[33,2],[23,2],[1,1],[10,3],[26,8],[1,1],[11,0],[27,7],[20,9],[1,0],[11,5],[27,7],[27,9],[27,7],[32,0],[27,2],[1,1],[13,4],[31,4],[16,0],[23,2],[16,0],[27,7],[13,4],[30,11],[22,1],[33,11],[27,7],[12,6],[33,1],[1,3],[12,9],[11,12],[1,1],[32,5],[10,3],[1,1],[27,2],[26,0],[13,10],[30,10],[30,9],[13,4],[13,4],[33,8],[23,2],[27,7],[27,0],[16,0],[23,2],[27,2],[31,6],[23,2],[33,2],[13,4],[32,8],[3,8],[30,10],[13,4],[13,4],[14,5],[13,11],[23,2],[27,7],[10,3],[22,1],[32,2],[32,2],[13,4],[1,1],[23,2],[30,0],[14,10],[26,6],[11,0],[1,1],[13,4],[22,1],[22,9],[23,2],[32,0],[26,1],[26,6],[26,1],[32,0],[22,1],[10,0],[24,2],[33,11],[10,5],[22,1],[1,1],[13,4],[26,9],[13,4],[32,0],[30,0],[32,0],[14,6],[30,0],[33,1],[31,4],[33,3],[30,8],[33,1],[26,5],[14,4],[24,2],[16,0],[14,8],[26,3],[26,3],[23,2],[3,5],[14,8],[17,10],[30,0],[19,6],[30,0],[33,2],[1,1],[30,3],[32,4],[16,0],[14,6],[14,8],[33,2],[32,0],[27,2],[12,9],[3,8],[11,0],[32,0],[27,7],[26,3],[1,1],[26,8],[30,0],[14,9],[30,0],[30,6],[27,12],[23,0],[30,0],[32,2],[32,0],[32,5],[23,2],[19,9],[14,0],[30,0],[27,7],[1,5],[24,9],[26,8],[0,9],[17,10],[32,0],[30,0],[33,10],[26,2],[1,12],[14,8],[14,5],[1,5],[16,0],[32,3],[14,11],[26,3],[26,11],[26,10],[13,7],[14,5],[26,11],[26,6],[16,2],[22,1],[14,6],[30,5],[13,4],[30,0],[26,11],[1,1],[1,1],[26,0],[13,2],[16,0],[27,7],[22,1],[33,1],[27,12],[16,3],[13,1],[14,8],[27,7],[13,3],[30,0],[27,7],[12,9],[33,0],[1,2],[1,3],[11,0],[13,4],[32,0],[30,0],[32,0],[32,11],[30,0],[33,2],[11,0],[13,4],[13,4],[30,0],[30,5],[26,8],[24,10],[33,1],[22,1],[33,1],[13,4],[26,5],[27,3],[23,3],[10,8],[3,3],[27,7],[30,12],[0,9],[26,5],[13,4],[22,1],[13,4],[26,8],[27,3],[30,6],[13,5],[30,5],[23,2],[23,2],[26,1],[23,2],[13,4],[14,5],[26,8],[16,0],[1,1],[1,1],[32,0],[27,12],[27,11],[13,4],[14,6],[30,0],[14,9],[13,4],[27,1],[22,1],[27,12],[27,7],[27,7],[33,1],[23,2],[13,4],[23,2],[27,7],[14,5],[3,8],[17,6],[28,3],[1,1],[27,7],[13,6],[32,3],[27,7],[32,5],[32,10],[27,2],[13,4],[26,5],[16,0],[32,0],[30,0],[33,0],[3,3],[19,11],[26,5],[26,5],[26,8],[27,10],[10,3],[11,6],[32,0],[30,0],[30,0],[32,0],[14,8],[13,10],[23,2],[13,2],[1,1],[1,1],[23,2],[3,5],[27,7],[30,2],[27,3],[0,6],[3,5],[1,1],[30,10],[32,0],[10,3],[13,4],[26,3],[13,2],[1,1],[13,4],[33,3],[24,9],[26,5],[6,0],[23,5],[24,10],[31,6],[23,5],[27,3],[32,0],[1,1],[30,0],[27,2],[11,0],[22,6],[33,1],[30,0],[23,2],[27,7],[33,12],[12,5],[1,6],[16,0],[14,5],[13,4],[30,6],[26,5],[1,2],[14,10],[14,6],[30,3],[13,4],[3,2],[33,5],[14,6],[23,2],[23,2],[26,10],[16,0],[27,7],[26,4],[12,9],[16,0],[27,7],[24,2],[32,2],[13,4],[3,2],[32,0],[23,5],[24,10],[14,1],[11,0],[32,9],[13,11],[33,1],[27,12],[10,3],[30,0],[13,4],[23,2],[26,8],[1,3],[23,2],[32,0],[23,2],[16,0],[26,1],[32,6],[27,5],[30,0],[19,11],[1,1],[1,1],[30,8],[32,0],[26,8],[16,0],[3,8],[1,1],[26,11],[27,5],[32,5],[30,10],[23,2],[32,0],[23,6],[32,11],[27,1],[27,7],[3,6],[30,5],[1,1],[26,0],[27,0],[13,0],[23,0],[13,4],[33,1],[27,2],[33,0],[33,5],[30,0],[16,0],[26,1],[32,2],[23,9],[27,12],[27,7],[17,10],[27,1],[3,2],[14,2],[32,0],[13,4],[14,11],[17,10],[23,2],[26,11],[33,7],[26,8],[20,10],[26,0],[27,7],[31,1],[27,12],[13,4],[30,0],[1,1],[27,3],[1,1],[32,0],[27,7],[3,8],[23,2],[13,4],[30,0],[33,0],[27,5],[3,5],[13,4],[32,6],[27,3],[19,4],[27,1],[10,3],[27,7],[12,1],[26,0],[16,12],[11,9],[27,7],[1,1],[14,6],[1,1],[24,10],[28,3],[27,5],[1,1],[33,8],[30,0],[30,0],[14,6],[11,0],[27,3],[1,1],[26,0],[27,7],[3,8],[14,9],[1,1],[26,0],[26,9],[3,3],[1,1],[13,1],[27,2],[1,1],[28,9],[23,2],[3,8],[27,7],[1,5],[1,1],[30,4],[24,10],[13,0],[22,1]],"fams":[{"name":"Finance & investissement & valorisation","n":165},{"name":"Programmes & accompagnement","n":103},{"name":"Cycle de vie & workflow","n":95},{"name":"Personnes & organisation","n":65},{"name":"Géographie & marchés","n":65},{"name":"Temps & audit","n":63},{"name":"Contenu & communication","n":52},{"name":"Opérations & ressources","n":49},{"name":"Système & intégrations & automatisation","n":45},{"name":"Identité & référentiels","n":40},{"name":"Évaluation & impact & résultats","n":37},{"name":"Profil startup & segmentation","n":30},{"name":"Gouvernance & conformité & risque","n":21}],"mois":[["2025-10",187],["2025-11",408],["2025-12",112],["2026-01",387],["2026-02",421],["2026-03",159],["2026-04",820],["2026-05",349],["2026-06",772],["2026-07",473],["2026-08",240],["2026-09",789],["2026-10",146]],"lens":[{"name":"Invest","f":[0]},{"name":"Plateforme","f":[1]},{"name":"Admin","f":[12,7]}],"tags":{"Founders":"Fondateurs","Zone Investment":"Investissement","Valorisation":"Valorisations","ACTIVATION ROADMAPS":"Accompagnement","Contracts":"Contrats","Memo":"Mémos"},"k":{"startups":4467,"founders":2484,"bases":34,"rows":20986,"props":830,"fams":13,"memos":6584,"types":52,"valo":233}};
+const K=D.k,N=D.dots.length,fr=n=>Math.round(n).toLocaleString("fr-FR").replace(/[  ]/g," ");
+const clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x,lerp=(a,b,p)=>a+(b-a)*p;
+const ease=p=>{p=clamp(p);return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2},out=p=>1-Math.pow(1-clamp(p),3),back=p=>{p=clamp(p);const c=1.55;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2)};
+let seed=1917;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const rA=new Float32Array(N),rB=new Float32Array(N),rC=new Float32Array(N);for(let i=0;i<N;i++){rA[i]=R();rB[i]=R();rC[i]=R()}
+const PHI=Math.PI*(3-Math.sqrt(5));
+/* Couleurs : 0-13 rubriques, puis charte */
+const COL=["#F7C338","#E86A9C","#F08A3C","#7FB0F0","#45C9B4","#B79BF5","#F5A9C8","#F2D77A","#5CC8F2","#93D47F","#F0776B","#A9B5F2","#CFA36A","#8A90B0","#F7C338","#FFFFFF","#D8407E","#E8742C"];
+const YEL=14,WHT=15,MAG=16,ORA=17;
+const sprites=COL.map(c=>{const s=document.createElement("canvas");s.width=s.height=48;const x=s.getContext("2d");const g=x.createRadialGradient(24,24,0,24,24,24);g.addColorStop(0,c);g.addColorStop(.26,c);g.addColorStop(.34,c+"66");g.addColorStop(1,c+"00");x.fillStyle=g;x.fillRect(0,0,48,48);return s});
+
+/* ── Formations : position de chaque point (un point = une propriété) dans le repère V 880×720 ── */
+const nodeR=n=>n.r?clamp(5+Math.sqrt(n.r)*.19,5,20):4;
+const O={x:0,y:0,a:1,r:2,c:WHT};
+const set=(o,x,y,a,r,c)=>{o.x=x;o.y=y;o.a=a;o.r=r;o.c=c};
+const perBase={},rank=new Int32Array(N);D.dots.forEach((d,i)=>{perBase[d[0]]=perBase[d[0]]||0;rank[i]=perBase[d[0]]++});
+const Fp={
+ point(i,s,o){set(o,440,360,0,1.5,YEL)},
+ fiche(i,s,o){const q=i+1,r=9*Math.sqrt(q)*.62+rA[i]*.6,a=q*PHI+s*.16,b=1+.015*Math.sin(s*1.5-r*.04);set(o,440+Math.cos(a)*r*b,360+Math.sin(a)*r*b,.95,2.5,YEL)},
+ reseau(i,s,o){const d=D.dots[i],n=D.nodes[d[0]],q=rank[i]+1,big=d[0]===D.sp?4.5:2.5,r=(d[0]===D.sp?3.6:2.5)*Math.sqrt(q)+(d[0]===D.sp?33:nodeR(n)*.5),a=q*PHI+s*.1*(i%2?1:-1);set(o,n.x+Math.cos(a)*r,n.y+Math.sin(a)*r,.92,1.65,d[1])},
+ rub(i,s,o){const g=rubPos[i];set(o,g[0],g[1],.98,2.3,D.dots[i][1])},
+ jour(i,s,o){const g=jourPos[i],w=Math.sin(s*2.2-g[0]*.014);set(o,g[0],g[1]-Math.max(0,w)*3,.72+.28*Math.max(0,w),2.9,g[2]?ORA:YEL)},
+ entree(i,s,o){const u=(i/N+s*.09+rA[i]*.015)%1,br=i%3===0;let x,y,w,c=WHT;
+  if(u<.42){const v=u/.42;x=lerp(-40,340,v);y=360;w=lerp(46,4,Math.pow(v,3))}
+  else if(u<.66){const v=(u-.42)/.24;x=lerp(340,620,v);y=360;w=lerp(4,20,v);c=br?MAG:YEL}
+  else{const v=(u-.66)/.34,e=ease(v);x=lerp(620,820,v);y=lerp(360,br?545:175,e);w=lerp(20,5,v);c=br?MAG:YEL}
+  set(o,x+(rB[i]-.5)*14,y+(rC[i]-.5)*w*2,u>.965?(1-u)/.035:u<.03?u/.03:.95,2.2,c)},
+ trace(i,s,o){s=s%7;const f=Math.min(1,s/.3,(7-s)/.3),op=ease((s-3)/.75);
+  if(i<300){const y0=90+i/300*540,top=y0<360,sh=op*330,y=y0+(top?-sh:sh);set(o,438+(rA[i]-.5)*22,y,.95*f*(1-op*.6),2.2,MAG);return}
+  const j=i-300,M=N-300,r=64*Math.sqrt(j/M),a=j*PHI+s*.8,mv=ease(s/1.5),th=ease((s-3.25)/1.0),bx=lerp(lerp(70,320,mv),650,th),disc=ease((s-4.05-(j/M)*1.05)/.8);
+  const row=j%4,col=Math.floor(j/4),lx=640+col*1.72,ly=178+row*112;
+  set(o,lerp(bx+Math.cos(a)*r,lx,disc),lerp(360+Math.sin(a)*r,ly,disc),.97*f,2.1,lerp(0,1,disc)>.5?(row===3?YEL:WHT):YEL)},
+ vues(i,s,o){const y=1-(i+.5)/N*2,rr=Math.sqrt(1-y*y),a=i*PHI+s*.42,x=Math.cos(a)*rr,z=Math.sin(a)*rr,t=.34,yy=y*Math.cos(t)-z*Math.sin(t),zz=y*Math.sin(t)+z*Math.cos(t),pr=1/(1.65-zz*.55);
+  const l=Math.floor((Math.max(0,s)+rA[i]*.4)/2.3)%3,inL=D.lens[l].f.includes(D.dots[i][1]),c=[YEL,MAG,ORA][l];
+  set(o,440+x*410*pr,325+yy*410*pr,inL?.76+.24*(zz+1)/2:.2+.34*(zz+1)/2,(inL?3.3:1.9)*pr,inL?c:WHT)}
+};
+const rubPos=[],jourPos=[];
+{const cnt=D.fams.map(()=>0);for(let i=0;i<N;i++){const f=D.dots[i][1],k=cnt[f]++;rubPos[i]=[318+Math.floor(k/4)*7.1,31+f*49.5+(k%4)*7]}
+ const tot=D.mois.reduce((a,m)=>a+m[1],0);let cum=[],c=0;D.mois.forEach(m=>{c+=m[1];cum.push(c/tot*N)});
+ let col=0;const cc=D.mois.map(()=>0);for(let i=0;i<N;i++){while(col<D.mois.length-1&&i>=cum[col])col++;const k=cc[col]++;jourPos[i]=[34+col*65+(k%5)*9.5,606-Math.floor(k/5)*14.5,col===D.mois.length-1]}}
+
+/* ── Séquences ── */
+const SC=[
+ {id:"open",d:5,f:"point",dec:null},
+ {id:"fiche",d:6,f:"fiche",dec:"fiche",kick:"La fiche",h:"Une fiche unique par startup.",p:"La référence commune de toutes les équipes.",n:[[K.startups,"startups"],[K.founders,"fondateurs"]]},
+ {id:"reseau",d:8,f:"reseau",dec:"reseau",kick:"Le réseau",h:"Tout est relié à elle.",p:"De la candidature au suivi en portefeuille, une information saisie par une équipe sert à toutes les autres.",n:[[K.bases,"bases"],[20000,"fiches reliées","+"]]},
+ {id:"rub",d:7,f:"rub",dec:"rub",kick:"La structure",h:"Chaque information a sa place.",p:"Chaque propriété est décrite et rangée dans une rubrique. Chaque base déclare ce qu'elle garantit : sa structure est un contrat.",n:[[K.props,"propriétés"],[K.fams,"rubriques"]]},
+ {id:"jour",d:7,f:"jour",dec:"jour",kick:"La mémoire",h:"L'histoire se consulte.",p:"Chaque appel, vote, revue ou fichier devient une carte datée, d'un type défini. Elle ne se reconstruit plus.",n:[[K.memos,"mémos"],[K.types,"types de mémo"]]},
+ {id:"entree",d:7,f:"entree",dec:"entree",kick:"L'entrée",h:"Plus rien à ressaisir.",p:"Chaque candidature reçue est vérifiée et conservée, puis devient une fiche startup et fondateurs, prête pour les équipes.",n:[]},
+ {id:"trace",d:7,f:"trace",dec:"trace",kick:"Le contrôle",h:"Rien sans décision, rien sans trace.",p:"Celui qui demande n'est jamais celui qui approuve. Ici, l'ouverture d'un formulaire : une approbation, une action, une trace.",n:[]},
+ {id:"vues",d:7,f:"vues",dec:"vues",kick:"Les usages",h:"Une seule donnée, une vue par équipe.",p:"Chacun travaille dans son espace, sur la même fiche. Au comité de valorisation : Invest, Plateforme et Admin.",n:[[K.valo,"fiches"],[4,"semestres"]]},
+ {id:"end",d:6.5,f:"reseau",dec:"reseau"}
+];
+let c0=0;SC.forEach(s=>{s.t0=c0;c0+=s.d});const T=c0;
+const CARDS=[
+ {f:"reseau",seq:2,h:"Une fiche, tout relié",fig:fr(K.bases)+"<small>bases · 20 000+ fiches</small>",p:"Une fiche unique par startup. Une information saisie par une équipe sert à toutes les autres."},
+ {f:"rub",seq:3,h:"Une structure sous contrat",fig:fr(K.props)+"<small>propriétés · "+K.fams+" rubriques</small>",p:"Chaque information a sa place, et chaque base déclare ce qu'elle garantit."},
+ {f:"jour",seq:4,h:"Une mémoire qui reste",fig:fr(K.memos)+"<small>mémos · "+K.types+" types</small>",p:"L'histoire d'une startup ne se reconstruit plus : elle se consulte."},
+ {f:"entree",seq:5,h:"Une entrée sans ressaisie",fig:"1<small>seule saisie</small>",p:"Une candidature est vérifiée, conservée, puis devient une fiche startup et fondateurs."},
+ {f:"trace",seq:6,h:"Rien sans décision, rien sans trace",fig:"2<small>personnes, une décision</small>",p:"Celui qui demande n'est jamais celui qui approuve. Chaque action reste tracée."},
+ {f:"vues",seq:7,h:"Une vue par équipe",fig:fr(K.valo)+"<small>fiches · 4 semestres</small>",p:"Au comité de valorisation, Invest, Plateforme et Admin préparent ensemble, sur la même donnée."}
+];
+
+/* ── Texte ── */
+const stage=document.getElementById("stage");
+const words=t=>t.split(" ").map(w=>`<span class="w">${w}</span>`).join(" ");
+const panels=[];
+SC.forEach((s,k)=>{if(!s.kick)return;const el=document.createElement("div");el.className="panel";el.innerHTML=`<div class="kick">${s.kick}</div><h2>${words(s.h)}</h2><p>${words(s.p)}</p>`+(s.n.length?`<div class="nums">${s.n.map(n=>`<div class="num"><b></b><span>${n[1]}</span></div>`).join("")}</div>`:"");stage.appendChild(el);panels[k]={el,ws:[...el.querySelectorAll(".w")],kick:el.querySelector(".kick"),nums:[...el.querySelectorAll(".num")],v:s.n}});
+const openEl=document.createElement("div");openEl.id="open";const OT="One more thing.";openEl.innerHTML=`<div><h1>${[...OT].map(c=>`<span class="l">${c}</span>`).join("")}</h1><span class="by">Bee Network</span></div>`;stage.appendChild(openEl);
+const letters=[...openEl.querySelectorAll(".l")],by=openEl.querySelector(".by");
+const endEl=document.createElement("div");endEl.id="end";endEl.innerHTML=`<header><div class="ek">One more thing</div><h2>Bee Network, en une page</h2></header>`+CARDS.map((c,i)=>`<button class="card" data-i="${i}" style="left:${i<3?60:1164}px;top:${146+(i%3)*208}px"><h3>${c.h}</h3><div class="fig">${c.fig}</div><p>${c.p}</p></button>`).join("")+`<div class="band"><span><b>Demain :</b> des fiches qui se tiennent à jour depuis les sources · en développement</span><a class="cta" href="bee-network-topologie.html" target="_blank" rel="noopener">Explorer Bee Network <span aria-hidden="true">↗</span></a></div><div class="src">Relevé du 14/10/2026. Une lecture, pas un tableau de bord en direct.</div>`;stage.appendChild(endEl);
+const cardEls=[...endEl.querySelectorAll(".card")],endHead=endEl.querySelector("header"),band=endEl.querySelector(".band"),srcEl=endEl.querySelector(".src"),cta=endEl.querySelector(".cta");
+document.getElementById("list").innerHTML=`<h2>Bee Network, en une page</h2><ul>${CARDS.map(c=>`<li><b>${c.h}</b>${c.p}</li>`).join("")}</ul>`;
+
+/* ── Canvas et mise à l'échelle ── */
+const frame=document.getElementById("frame"),cv=document.getElementById("cv"),g=cv.getContext("2d");
+let SCALE=1,DPR=1;
+function fit(){const narrow=innerWidth<=720,vw=innerWidth,vh=narrow?vw*9/16:innerHeight,sc=Math.min(vw/1600,vh/900);SCALE=matchMedia("print").matches?1:sc;const W=1600*SCALE,H=900*SCALE;frame.style.width=W+"px";frame.style.height=H+"px";stage.style.transform=`scale(${SCALE})`;DPR=Math.min(devicePixelRatio||1,2);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);dirty=true}
+addEventListener("resize",fit);
+const V={x:660,y:82,s:1},H={x:520,y:142,s:.635};
+let mouse={x:-1e4,y:-1e4,sx:-1e4,sy:-1e4,on:false},hoverNode=-1;
+frame.addEventListener("pointermove",e=>{const r=frame.getBoundingClientRect();mouse.x=(e.clientX-r.left)/SCALE;mouse.y=(e.clientY-r.top)/SCALE;if(!mouse.on){mouse.sx=mouse.x;mouse.sy=mouse.y}mouse.on=true;wake()});
+frame.addEventListener("pointerleave",()=>{mouse.on=false});
+
+/* ── Décor des formations, dessiné dans le repère V ── */
+const txt=(s,x,y,sz,col,w=700,al="left")=>{g.font=`${w} ${sz}px Montserrat,Segoe UI,sans-serif`;g.fillStyle=col;g.textAlign=al;g.fillText(s,x,y)};
+const circ=(x,y,r,col,a=1,st=false,lw=2)=>{g.globalAlpha=a;g.beginPath();g.arc(x,y,r,0,Math.PI*2);if(st){g.lineWidth=lw;g.strokeStyle=col;g.stroke()}else{g.fillStyle=col;g.fill()}g.globalAlpha=1};
+function pill(s,x,y,bg,col,al="center",sz=15){g.font=`800 ${sz}px Montserrat,sans-serif`;const w=g.measureText(s).width+24,h=sz+15,xx=al==="center"?x-w/2:x;g.fillStyle=bg;g.beginPath();g.roundRect(xx,y-h/2,w,h,h/2);g.fill();g.fillStyle=col;g.textAlign="center";g.textBaseline="middle";g.fillText(s,xx+w/2,y+1);g.textBaseline="alphabetic"}
+const DEC={
+ fiche(s,al){const p=out(s/1.1);g.globalAlpha=al*.16;const gr=g.createRadialGradient(440,360,0,440,360,270);gr.addColorStop(0,"#F7C338");gr.addColorStop(1,"rgba(247,195,56,0)");g.fillStyle=gr;g.beginPath();g.arc(440,360,270,0,7);g.fill();g.globalAlpha=al;circ(440,360,158*p,"#F7C338",al*.42,true,2);for(let k=0;k<3;k++){const q=((s*.32+k/3)%1);circ(440,360,160+q*170,"#F7C338",al*(1-q)*.35,true,1.5)}g.globalAlpha=al;pill("Startups Pool",440,570,"#F7C338","#2E3466");g.globalAlpha=1},
+ reseau(s,al,hub){const ns=D.nodes,prog=hub?1:clamp((s-.6)/2.6);
+  g.lineCap="round";D.edges.forEach((e,i)=>{const a=ns[e[0]],b=ns[e[1]],h=Math.min(a.h,b.h),sp=clamp((prog*3.3-h)/1),hl=hoverNode>=0&&(e[0]===hoverNode||e[1]===hoverNode);if(sp<=0)return;const ex=lerp(a.x,b.x,sp),ey=lerp(a.y,b.y,sp);g.globalAlpha=al*(hl?.95:hoverNode>=0?.08:.3);g.strokeStyle=hl?"#F7C338":"#AEB4E2";g.lineWidth=hl?2.2:1;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(ex,ey);g.stroke();
+   if(sp>=1){const q=(s*.27+i*.137)%1,x=lerp(a.x,b.x,q),y=lerp(a.y,b.y,q);g.globalAlpha=al*.95*Math.sin(q*Math.PI);g.fillStyle=hl?"#fff":"#F7C338";g.beginPath();g.arc(x,y,hl?2.8:1.9,0,7);g.fill()}});
+  ns.forEach((n,i)=>{const sp=hub?1:back((prog*3.3-n.h)/.9);if(sp<=0)return;const isS=i===D.sp;g.globalAlpha=al;circ(n.x,n.y,(isS?30:nodeR(n))*sp,isS?"#F7C338":"#3D4587",al*(isS?1:.95));circ(n.x,n.y,(isS?30:nodeR(n))*sp,isS?"#FFE08A":"#AEB4E2",al*.8,true,1.2)});
+  if(!hub||H_LABELS){g.globalAlpha=al*clamp((s-2.8)/.7);if(hub)g.globalAlpha=al;TAGS.forEach(p=>pill(p.s,p.x,p.y,"#fff","#2E3466","center",13));pill("Startups Pool",ns[D.sp].x,ns[D.sp].y,"#F7C338","#2E3466","center",13)}
+  g.globalAlpha=1;
+  if(hoverNode>=0){const n=ns[hoverNode],name=n.n,lab=n.r?`${name} · ${fr(n.r)} fiches`:name;pill(lab,clamp(n.x,120,760),n.y+nodeR(n)+23,"#171B3A","#fff","center",14)}},
+ rub(s,al){D.fams.forEach((f,i)=>{const y=43+i*49.5,p=out((s-.5-i*.05)/.6);g.globalAlpha=al*p;txt(f.name,306,y,13.5,"#fff",600,"right");const cols=Math.ceil(f.n/4);txt(String(f.n),318+cols*7.1+9,y,15,COL[i],800)});g.globalAlpha=1},
+ jour(s,al){const a=al;D.mois.forEach((m,i)=>{const x=34+i*65+19,p=out((s-.7-i*.06)/.5),rows=Math.ceil(m[1]/D.mois.reduce((q,z)=>q+z[1],0)*N/5);g.globalAlpha=a*p;const[y,mo]=m[0].split("-");txt(["janv","févr","mars","avr","mai","juin","juil","août","sept","oct","nov","déc"][+mo-1],x,636,14,"#fff",600,"center");if(mo==="01"||i===0)txt(y,x,658,13,"#C9CCE3",500,"center");txt(fr(m[1]),x,606-rows*14.5-4,15,"#F7C338",800,"center")});g.globalAlpha=a*clamp((s-1.6)/.6);txt("Treize derniers mois · octobre 2026 arrêté au 14 · un point ≈ 6 mémos",440,696,14,"#C9CCE3",500,"center");g.globalAlpha=1},
+ entree(s,al){const st=[[340,360,"Vérifiée, conservée",WHT,18],[820,175,"Fiche startup",YEL,30],[820,545,"Fondateurs",MAG,30]];
+  g.globalAlpha=al;txt("Candidature reçue",24,312,18,"#fff",700);
+  st.forEach((p,k)=>{const q=(s*.9+k*.3)%1;circ(p[0],p[1],p[4]+q*26,COL[p[3]],al*(1-q)*.55,true,2);circ(p[0],p[1],p[4],k?COL[p[3]]:"#171B3A",al*.95);if(!k)circ(p[0],p[1],p[4],"#fff",al,true,2.5);g.globalAlpha=al;txt(p[2],p[0],p[1]+(k===1?-48:k===2?64:52),18,"#fff",700,"center")});g.globalAlpha=1},
+ trace(s,al){s=s%7;const f=al*Math.min(1,s/.3,(7-s)/.3),op=clamp((s-3)/.25),bx=lerp(70,320,ease(s/1.5));g.globalAlpha=f*(1-clamp((s-3.1)/.4));txt("Demandé par l'un",bx,466,18,"#fff",700,"center");
+  g.globalAlpha=f*clamp((s-1.5)/.5);const y=360,gl=clamp((s-2.2)/.8);pill(op>=1?"Approuvé par un autre":"En attente d'approbation",438,58,op>=1?"#F7C338":"#fff","#2E3466","center",14);
+  if(s>3){const q=(s-3)/1.1;if(q<1)circ(438,360,20+q*260,"#F7C338",f*(1-q)*.8,true,3)}
+  ["Demande","Approbation","Action","Trace"].forEach((l,r)=>{const p=out((s-4.1-r*.24)/.5);g.globalAlpha=f*p;txt(l,640,162+r*112,17,r===3?"#F7C338":"#fff",800);const cx=850;g.strokeStyle=r===3?"#F7C338":"#fff";g.lineWidth=3;g.beginPath();g.moveTo(cx-6,160+r*112);g.lineTo(cx-1,165+r*112);g.lineTo(cx+8,153+r*112);g.stroke()});
+  g.globalAlpha=f*clamp((s-5.3)/.5);txt("Démonstration",850,690,13,"#C9CCE3",500,"right");g.globalAlpha=1},
+ vues(s,al){const l=Math.floor((Math.max(0,s)+.2)/2.3)%3;D.lens.forEach((L,i)=>{const on=i===l;g.globalAlpha=al*(on?1:.72);pill(L.name,440+(i-1)*172,682,on?["#F7C338","#D8407E","#E8742C"][i]:"rgba(255,255,255,.14)",on?(i?"#fff":"#2E3466"):"#fff","center",17)});g.globalAlpha=1}
+};
+let H_LABELS=true;
+const TAGS=[];{const ns=D.nodes;for(const name in D.tags){const n=ns.find(x=>x.n===name);if(!n)continue;const dx=n.x-440,dy=n.y-355,l=Math.hypot(dx,dy)||1,s=D.tags[name],w=s.length*8+26;let x=clamp(n.x+dx/l*(nodeR(n)+w*.55),w/2,880-w/2),y=n.y+dy/l*(nodeR(n)+26);for(let k=0;k<6;k++){const hit=TAGS.find(o=>Math.abs(o.x-x)<(o.w+w)/2+6&&Math.abs(o.y-y)<30);if(!hit)break;y+=y>=hit.y?32:-32}TAGS.push({s,x,y,w})}}
+
+/* ── Rendu ── */
+let t=0,dirty=true,playing=true,last=0,stepMode=false,hubCur="reseau",hubPrev="reseau",hubStart=0,hubClock=0,hoverCard=-1,autoIdx=-1,autoNext=0,wallNow=0;
+const a={x:0,y:0,a:0,r:0,c:0},b={x:0,y:0,a:0,r:0,c:0};
+function drawParticles(fA,sA,fB,sB,prog,mx,my,msc,hub){
+ const px=mouse.on?mouse.sx:-1e4,py=mouse.on?mouse.sy:-1e4,F1=Fp[fA],F2=Fp[fB];
+ for(let i=0;i<N;i++){const de=rA[i]*.55,p=ease((prog-de)/1.4);F2(i,sB,b);let x=b.x,y=b.y,al=b.a,r=b.r,c=b.c;
+  if(p<1){F1(i,sA,a);const dx=b.x-a.x,dy=b.y-a.y,arc=Math.sin(p*Math.PI)*(rB[i]-.5)*.55;x=lerp(a.x,b.x,p)-dy*arc;y=lerp(a.y,b.y,p)+dx*arc;al=lerp(a.a,b.a,p);r=lerp(a.r,b.r,p)*(1+Math.sin(p*Math.PI)*.45);c=p<.5?a.c:b.c}
+  let X=mx+x*msc,Y=my+y*msc;const ddx=X-px,ddy=Y-py,dd=ddx*ddx+ddy*ddy;if(dd<14400&&dd>1){const dist=Math.sqrt(dd),fo=(1-dist/120);const push=fo*fo*46;X+=ddx/dist*push;Y+=ddy/dist*push}
+  if(al<=.004)continue;const size=r*msc*5.2;g.globalAlpha=al;g.drawImage(sprites[c],X-size/2,Y-size/2,size,size)}
+ g.globalAlpha=1}
+function layout(k,s){return k===SC.length-1?ease((s-.2)/1.5):0}
+function render(now){
+ wallNow=now;let k=SC.length-1;for(let i=0;i<SC.length;i++){if(t<SC[i].t0+SC[i].d){k=i;break}}
+ const sc=SC[k],s=t-sc.t0;mouse.sx+=(mouse.x-mouse.sx)*.16;mouse.sy+=(mouse.y-mouse.sy)*.16;
+ g.setTransform(SCALE*DPR,0,0,SCALE*DPR,0,0);g.clearRect(0,0,1600,900);
+ /* décor de fond : arc magenta de la charte */
+ g.globalAlpha=.2;g.strokeStyle="#D8407E";g.lineWidth=62;g.beginPath();g.arc(1600,900,250+Math.sin(t*.3)*8,Math.PI,Math.PI*1.5);g.stroke();g.globalAlpha=1;
+ const h=layout(k,s),mx=lerp(V.x,H.x,h),my=lerp(V.y,H.y,h),msc=lerp(V.s,H.s,h);
+ const isEnd=k===SC.length-1,hub=isEnd&&s>1.8;
+ /* survol d'une base */
+ hoverNode=-1;const curF=hub?hubCur:sc.f;
+ if(curF==="reseau"&&mouse.on&&(k===2||isEnd)){const vx=(mouse.x-mx)/msc,vy=(mouse.y-my)/msc;let best=26;D.nodes.forEach((n,i)=>{const dd=Math.hypot(n.x-vx,n.y-vy);if(dd<best){best=dd;hoverNode=i}})}
+ /* particules, puis décor et étiquettes par-dessus */
+ if(hub){const hs=hubClock;drawParticles(hubPrev,hs+40,hubCur,hs+(hubCur==="trace"?0:2),hs,mx,my,msc,true)}
+ else{const prev=k>0?SC[k-1]:SC[0];drawParticles(prev.f,prev.d+s,sc.f,s,s,mx,my,msc,false)}
+ g.save();g.translate(mx,my);g.scale(msc,msc);
+ const fadeOut=isEnd?1:clamp((sc.d-s)/.45);
+ if(hub){const hs=hubClock,al=clamp(hs/.8);if(hubPrev!==hubCur&&hs<.45&&DEC[hubPrev])DEC[hubPrev](hs+3,(1-hs/.45)*1,hubPrev==="reseau");if(DEC[hubCur])DEC[hubCur](hubCur==="reseau"?hs+9:hs+(hubCur==="trace"?0:2),al,hubCur==="reseau")}
+ else if(sc.dec&&DEC[sc.dec]){const ia=clamp((s-.45)/.7);DEC[sc.dec](isEnd?s+9:s,ia*fadeOut,isEnd)}
+ g.restore();
+ /* onde au changement de séquence */
+ if(k>0&&s<1.1){const q=s/1.1;g.globalAlpha=(1-q)*.55;g.strokeStyle="#F7C338";g.lineWidth=2;g.beginPath();g.arc(mx+440*msc,my+360*msc,40+q*560,0,7);g.stroke();g.globalAlpha=1}
+ /* ouverture : point de lumière */
+ if(k===0){const pr=clamp((s-3.9)/.9);if(pr>0){const bx=V.x+440,by=V.y+360,ox=800,oy=450,x=lerp(ox,bx,ease(pr));g.globalAlpha=1;const e=g.createRadialGradient(x,lerp(oy,by,ease(pr)),0,x,lerp(oy,by,ease(pr)),60);e.addColorStop(0,"#FFF3C2");e.addColorStop(.18,"#F7C338");e.addColorStop(1,"rgba(247,195,56,0)");g.fillStyle=e;g.beginPath();g.arc(x,lerp(oy,by,ease(pr)),60,0,7);g.fill()}}
+ /* lignes des cartes vers le moyeu */
+ if(isEnd&&s>.6){CARDS.forEach((c,i)=>{const p=out((s-.8-i*.1)/.6);if(p<=0)return;const left=i<3,x0=left?436:1164,y0=146+(i%3)*208+93,x1=mx+(left?96:784)*msc,y1=my+(120+(i%3)*240)*msc,on=activeCard()===i;g.globalAlpha=p*(on?.95:.3);g.strokeStyle=on?"#F7C338":"#AEB4E2";g.lineWidth=on?2.5:1.2;g.beginPath();g.moveTo(x0,y0);g.bezierCurveTo(lerp(x0,x1,.5),y0,lerp(x0,x1,.5),y1,x1,y1);g.stroke();const q=(wallNow*.00035+i*.17)%1,qq=1-q,bx=qq*qq*qq*x0+3*qq*qq*q*lerp(x0,x1,.5)+3*qq*q*q*lerp(x0,x1,.5)+q*q*q*x1,by=qq*qq*qq*y0+3*qq*qq*q*y0+3*qq*q*q*y1+q*q*q*y1;g.globalAlpha=p*.9;g.fillStyle="#F7C338";g.beginPath();g.arc(bx,by,on?3.4:2.2,0,7);g.fill()});g.globalAlpha=1}
+ applyText(k,s);updateBar(k);}
+const activeCard=()=>hoverCard>=0?hoverCard:autoIdx;
+function applyText(k,s){
+ /* ouverture */
+ if(k===0){openEl.style.visibility="visible";letters.forEach((l,j)=>{const p=back((s-.35-j*.055)/.55),ex=ease((s-3.7-(j*.012))/.65);l.style.opacity=clamp((s-.35-j*.055)/.25)*(1-ex);l.style.transform=`translateY(${(1-p)*84}px) rotate(${(1-p)*8}deg) scale(${1-ex*.4})`;l.style.filter=ex>0?`blur(${ex*7}px)`:"none"});const bb=out((s-1.6)/.7),be=ease((s-3.5)/.5);by.style.opacity=bb*(1-be);by.style.letterSpacing=`${.62-.28*bb}em`}else openEl.style.visibility="hidden";
+ /* panneaux */
+ panels.forEach((P,i)=>{if(!P)return;if(i!==k){P.el.style.visibility="hidden";return}const d=SC[i].d;P.el.style.visibility="visible";const ex=clamp((s-(d-.45))/.45);P.kick.style.opacity=out((s-.15)/.35)*(1-ex);P.kick.style.transform=`translateX(${(1-out((s-.15)/.4))*-30}px)`;P.ws.forEach((w,j)=>{const pr=out((s-.25-j*.024)/.55);w.style.opacity=pr*(1-ex);w.style.transform=`translateY(${(1-pr)*26-ex*16}px)`});
+  P.nums.forEach((n,j)=>{const[v,,suf]=P.v[j],pr=out((s-.9-j*.14)/1.4);n.style.opacity=clamp((s-.85-j*.14)/.3)*(1-ex);n.querySelector("b").textContent=fr(v*pr)+(suf&&pr>=1?suf:"");n.style.transform=`translateY(${(1-out((s-.85-j*.14)/.5))*22}px)`})});
+ /* page finale */
+ const isE=k===SC.length-1;endEl.style.visibility=isE?"visible":"hidden";
+ if(isE){const hp=out((s-.45)/.8);endHead.style.opacity=hp;endHead.style.transform=`translateY(${(1-hp)*-22}px)`;cardEls.forEach((c,i)=>{const p=back((s-.9-i*.11)/.75),on=clamp((s-.9-i*.11)/.25);c.style.opacity=on;c.style.transform=`translateX(${(i<3?-1:1)*(1-p)*70}px) scale(${.94+.06*p})`;c.style.pointerEvents=on>=1?"auto":"none";c.classList.toggle("on",activeCard()===i)});const bp=out((s-1.7)/.7);band.style.opacity=bp;band.style.transform=`translateY(${(1-bp)*18}px)`;srcEl.style.opacity=bp;cta.style.pointerEvents=bp>=1?"auto":"none"}else{cardEls.forEach(c=>c.style.pointerEvents="none");cta.style.pointerEvents="none"}
+}
+
+/* ── Horloge, commandes ── */
+function holdPoint(k){return SC[k].t0+SC[k].d-.5}
+function setHub(f,i){if(f===hubCur)return;hubPrev=hubCur;hubCur=f;hubClock=0;void i}
+let lastFrame=0,frameMs=0,frames=0;
+function tick(now){
+ const dt=lastFrame?Math.min(.05,(now-lastFrame)/1000):0;lastFrame=now;
+ if(playing&&t<T-1e-3){const before=t;t=Math.min(T-1e-3,t+dt);if(stepMode){for(let k=0;k<SC.length-1;k++){const hp=holdPoint(k);if(before<hp&&t>=hp){t=hp;setPlay(false);break}}}}
+ const k=curK(),s=t-SC[k].t0;
+ if(k===SC.length-1&&s>1.8){hubClock+=playing?dt:dt;if(playing&&hoverCard<0&&now>autoNext&&s>4){autoIdx=(autoIdx+1)%CARDS.length;setHub(CARDS[autoIdx].f);autoNext=now+5600}}
+ else{hubCur=hubPrev="reseau";hubClock=9;autoIdx=-1;autoNext=now+1500}
+ const t0=performance.now();render(now);frameMs+=(performance.now()-t0);frames++;if(frames%60===0){frame.dataset.frameMs=(frameMs/60).toFixed(2);frameMs=0}
+ requestAnimationFrame(tick)}
+const curK=()=>{for(let i=0;i<SC.length;i++)if(t<SC[i].t0+SC[i].d)return i;return SC.length-1};
+const pp=document.getElementById("pp"),chap=document.getElementById("chap"),bar=document.getElementById("bar"),st=document.getElementById("st");
+SC.forEach(s=>{const e=document.createElement("div");e.className="seg";e.style.flex=String(s.d);e.innerHTML="<i></i>";chap.appendChild(e)});
+chap.setAttribute("aria-valuemax",String(Math.round(T)));
+const segs=[...chap.querySelectorAll("i")];
+function updateBar(){SC.forEach((s,i)=>{segs[i].style.width=clamp((t-s.t0)/s.d)*100+"%"});chap.setAttribute("aria-valuenow",String(Math.round(t)))}
+function setPlay(v){playing=v;pp.textContent=v?"❚❚":"▶"}
+function seek(x){t=clamp(x,0,T-1e-3);wake()}
+function next(d){const k=curK();seek(SC[clamp(k+d,0,SC.length-1)].t0+(d>0?0:0));setPlay(true)}
+pp.onclick=()=>{if(t>=T-.01&&!playing)seek(0);setPlay(!playing)};
+document.getElementById("re").onclick=()=>{seek(0);setPlay(true)};
+st.onclick=()=>{stepMode=!stepMode;st.setAttribute("aria-pressed",String(stepMode))};
+document.getElementById("fs").onclick=()=>{document.fullscreenElement?document.exitFullscreen():frame.requestFullscreen&&frame.requestFullscreen()};
+addEventListener("fullscreenchange",()=>setTimeout(fit,60));
+const scrub=e=>{const r=chap.getBoundingClientRect();seek(clamp((e.clientX-r.left)/r.width)*T)};
+chap.onpointerdown=e=>{chap.setPointerCapture(e.pointerId);scrub(e);chap.onpointermove=scrub};chap.onpointerup=()=>{chap.onpointermove=null};
+addEventListener("keydown",e=>{const c=e.code;if(c==="Space"){e.preventDefault();if(document.activeElement&&document.activeElement.classList.contains("card"))return;pp.click()}else if(c==="ArrowRight"){e.preventDefault();next(1)}else if(c==="ArrowLeft"){e.preventDefault();next(-1)}else if(c==="KeyR"){seek(0);setPlay(true)}else if(c==="KeyF")document.getElementById("fs").click();else if(c==="KeyP")st.click()});
+cardEls.forEach((c,i)=>{const go=()=>{hoverCard=i;setHub(CARDS[i].f)},bye=()=>{hoverCard=-1;autoNext=wallNow+1800};c.addEventListener("pointerenter",go);c.addEventListener("focus",go);c.addEventListener("pointerleave",bye);c.addEventListener("blur",bye);c.addEventListener("click",()=>{hoverCard=-1;seek(SC[CARDS[i].seq].t0);setPlay(true)})});
+let idleT=0;function wake(){bar.classList.remove("idle");clearTimeout(idleT);idleT=setTimeout(()=>{if(playing)bar.classList.add("idle")},2600)}
+addEventListener("pointermove",wake);
+addEventListener("beforeprint",()=>{seek(T);setPlay(false);hubCur=hubPrev="reseau";hubClock=9;fit();render(performance.now())});
+addEventListener("afterprint",fit);
+
+/* Paramètres : ?t=<secondes> fige un instant (contrôle), ?end la page finale ; mouvement réduit = page finale */
+const q=new URLSearchParams(location.search);
+fit();wake();if(q.has("still"))bar.style.display="none";
+if(matchMedia("(prefers-reduced-motion: reduce)").matches||q.has("end")){t=T-1e-3;setPlay(false);hubClock=9}
+if(q.has("t")){t=clamp(+q.get("t"),0,T-1e-3);setPlay(false)}
+if(q.has("hub")){t=T-1e-3;setPlay(false);hubCur=q.get("hub");hubPrev="reseau";hubClock=9}
+requestAnimationFrame(tick);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{dirty=true});
+</script>
+<!--notion-links:start-->
+<style>.nl{color:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}.nl::after{content:" \2197";font-size:.8em;opacity:.55}.nl:hover,.nl:focus-visible{text-decoration-style:solid;opacity:1;outline:none}.nl:hover::after{opacity:1}</style>
+<script>window.__NOTION_LINKS__ = [{"name": "Startups Pool", "url": "https://app.notion.com/p/67853899c6ff4e78aeb2f25b0875b601", "aliases": []}, {"name": "Zone Investment", "url": "https://app.notion.com/p/fe5715570ac747a4aa5452cc3cc9e628", "aliases": []}, {"name": "Zone Platform", "url": "https://app.notion.com/p/9c0c831726e34ff99de32607e779d2c3", "aliases": []}, {"name": "Founders", "url": "https://app.notion.com/p/13619a07ff444d05bbee168b31ff7260", "aliases": []}, {"name": "Memo", "url": "https://app.notion.com/p/96a2609ee4e44a01ae4841dd03672bc4", "aliases": []}, {"name": "Fundraise rounds", "url": "https://app.notion.com/p/2cb0fcf38494809793dfe911dbf79ead", "aliases": []}, {"name": "Our Terms", "url": "https://app.notion.com/p/2840fcf3849480218e57f942e78274e9", "aliases": []}, {"name": "CoInvest", "url": "https://app.notion.com/p/2e00fcf3849480298582c7bd72e3e332", "aliases": []}, {"name": "Valorisation", "url": "https://app.notion.com/p/2840fcf3849480d3b6eccb41715cbd71", "aliases": []}, {"name": "ACTIVATION ROADMAPS", "url": "https://app.notion.com/p/20f0fcf3849480cea08ac121ee8c6f9d", "aliases": ["Activation Roadmaps"]}, {"name": "Contracts", "url": "https://app.notion.com/p/2080fcf384948027bc4fdd3f1a11b5e3", "aliases": []}, {"name": "Zone - Communication", "url": "https://app.notion.com/p/1c70fcf3849480caa46bde43c221d665", "aliases": ["Zone · Communication"]}, {"name": "STOCKS", "url": "https://app.notion.com/p/20f0fcf38494809b881de5ea5c91bfaf", "aliases": []}, {"name": "Labels", "url": "https://app.notion.com/p/29ab6a35591e45f592eca77fd8b1b682", "aliases": []}, {"name": "Taskforce", "url": "https://app.notion.com/p/2fb0fcf3849480728cd6f141b07251d9", "aliases": ["TeamOwner"]}, {"name": "Programs", "url": "https://app.notion.com/p/42299f2803934484ac1abe3b193bc895", "aliases": ["Programmes"]}, {"name": "Mapverse", "url": "https://app.notion.com/p/c4c8efef870e43c298cbd6344b8fb739", "aliases": []}, {"name": "Scenari", "url": "https://app.notion.com/p/90a81b75c2dd461aafedc1860780b50a", "aliases": []}, {"name": "Protocols", "url": "https://app.notion.com/p/d44452661fb84329a45024735b5eed09", "aliases": []}, {"name": "Persona", "url": "https://app.notion.com/p/23e3aaea352c4dba824cedd4d95d2bb8", "aliases": ["Sendemo Persona Classification"]}, {"name": "Outcome", "url": "https://app.notion.com/p/15b0fcf3849480b4b1daed8687ca054b", "aliases": []}, {"name": "Pirate Metrics Framework", "url": "https://app.notion.com/p/023399460c1d4888bbe63a9c3a938dbf", "aliases": ["Data Driven Metrics Framework"]}, {"name": "Base Registry", "url": "https://app.notion.com/p/57ec93d750894e35a235cb2def898a9a", "aliases": []}, {"name": "Schema Contracts", "url": "https://app.notion.com/p/b402cf7695dc422ca847f61ef3a6f9cd", "aliases": []}, {"name": "Forms", "url": "https://app.notion.com/p/b292d77766c040a69baf24e4f6d62d75", "aliases": []}, {"name": "Field Contracts", "url": "https://app.notion.com/p/777bdb05d0a14871a67f14bde32f3464", "aliases": []}, {"name": "Operations", "url": "https://app.notion.com/p/06606f047537434f9b4e44f11b31f3b3", "aliases": []}, {"name": "Releases", "url": "https://app.notion.com/p/de91feac9f644bfca7b4bd6535c43170", "aliases": []}, {"name": "Incidents", "url": "https://app.notion.com/p/f505998cf2594842a412c806b08c6395", "aliases": []}, {"name": "Health Snapshots", "url": "https://app.notion.com/p/329ea747d48f4dd38512280f53886974", "aliases": []}, {"name": "Rôles", "url": "https://app.notion.com/p/7c954592eeb342618d408cb8e8de350b", "aliases": []}, {"name": "Alignements", "url": "https://app.notion.com/p/3d60fcf3849480b9b683fbc399b9bae7", "aliases": []}, {"name": "Pages", "url": "https://app.notion.com/p/1ad0fcf3849480219903ea0f2f8623e3", "aliases": ["Docs - lab", "Doc - lab", "Doc-lab", "Docs-lab"]}, {"name": "Compass", "url": "https://app.notion.com/p/6eec446fce1a40a1ab14efb34bad27e9", "aliases": []}, {"name": "Members", "url": "https://app.notion.com/p/550eb00f314f4f20a3ffd2cb9f5504de", "aliases": []}];
+(function(){
+  const T = window.__NOTION_LINKS__ || [];
+  if (!T.length || !document.body) return;
+  const url = new Map(); const names = [];
+  T.forEach(l => [l.name, ...(l.aliases || [])].forEach(n => { url.set(n, {u: l.url, k: l.name}); names.push(n); }));
+  names.sort((a, b) => b.length - a.length);
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const RX = new RegExp("(?<![\\p{L}\\p{N}_])(" + names.map(esc).join("|") + ")(?![\\p{L}\\p{N}_])(?!\\s+(?:Control\\s+Center|Operator))", "gu");
+  const SKIP = "a,button,[role=button],script,style,svg,textarea,input,select,option,label,title,code,pre,[data-nolink],.nl";
+  const SCOPE = ".scene,section,aside,dialog,[role=dialog],[data-scope],[aria-live],#panel,#detail,.panel,.detail,body";
+  function walk(root){
+    const seen = new Map();  // scope → names already linked in it (read from the DOM once per pass)
+    const has = (scope, k) => { let s = seen.get(scope);
+      if (!s){ s = new Set([...scope.querySelectorAll("a.nl")].filter(a => a.parentElement.closest(SCOPE) === scope).map(a => a.dataset.k)); seen.set(scope, s); }
+      return s.has(k); };
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n => {
+      const p = n.parentElement; if (!p || p.closest(SKIP)) return NodeFilter.FILTER_REJECT;
+      RX.lastIndex = 0; return RX.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP; }});
+    const nodes = []; while (tw.nextNode()) nodes.push(tw.currentNode);
+    nodes.forEach(n => {
+      const scope = n.parentElement.closest(SCOPE) || document.body;
+      const s = n.nodeValue; let last = 0, out = null; RX.lastIndex = 0; let m;
+      while ((m = RX.exec(s))){
+        const hit = url.get(m[1]); if (!hit || has(scope, hit.k)) continue;
+        seen.get(scope).add(hit.k);
+        out = out || document.createDocumentFragment();
+        out.append(s.slice(last, m.index));
+        const a = document.createElement("a"); a.className = "nl"; a.href = hit.u; a.target = "_blank"; a.rel = "noopener";
+        a.dataset.k = hit.k; a.title = "Ouvrir « " + hit.k + " » dans Notion"; a.textContent = m[1];
+        a.addEventListener("click", e => e.stopPropagation());
+        out.append(a); last = m.index + m[0].length;
+      }
+      if (out){ out.append(s.slice(last)); n.replaceWith(out); }
+    });
+  }
+  // Inside the Notion app (desktop/mobile), an https link opens the web browser first, which then
+  // hands over to the app. Rewrite Notion links to the notion:// scheme there so they open directly.
+  const UA = navigator.userAgent || "";
+  const IN_APP = /\bNotion\/\d/i.test(UA) || /Electron\//.test(UA);
+  const NRX = /^https:\/\/(?:app\.notion\.com|www\.notion\.so|notion\.so)\/(?:p\/)?([^?#]+)(.*)$/;
+  // DISABLED 2026-10-02: notion:// links are blocked inside Notion embeds (links stopped working in the app).
+  function toApp(root){
+    if (!IN_APP) return;
+    root.querySelectorAll('a[href*="notion.com/"],a[href*="notion.so/"]').forEach(a => {
+      const m = a.getAttribute("href").match(NRX); if (!m) return;
+      a.setAttribute("href", "notion://www.notion.so/" + m[1] + m[2]); a.removeAttribute("target");
+    });
+  }
+  let t = null;
+  const run = () => { t = null; obs.disconnect(); try { walk(document.body); } finally { obs.observe(document.body, {childList: true, subtree: true, characterData: true}); } };
+  const obs = new MutationObserver(() => { if (!t) t = setTimeout(run, 250); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else setTimeout(run, 0);
+})();
+</script>
+<!--notion-links:end-->
+</body>
+</html>
