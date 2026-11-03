@@ -250,6 +250,20 @@
       "audiences": [
         "observe"
       ]
+    },
+    {
+      "id": "fcc-intro-puppy",
+      "domain": "puppy",
+      "title": "Puppy, appliqué au Forms Control Center",
+      "description": "Support de la réunion « Introduction Puppy — Application au Forms Control Center » (04/11/2026, 30 min) : Puppy en cinq minutes, ce que le Forms Control Center a déjà changé, la gestion des retours, ce qui manque pour tourner, décisions et suite. Relevé SQL Notion du 03/11/2026, agrégats seuls.",
+      "date": "2026-11-03",
+      "source": "garden/assets/fcc-intro-puppy.html",
+      "file": "fcc-intro-puppy.html",
+      "generator": "Claude Code · busta-garden, gabarit scripts/garden-kickoff/ ; relevé SQL Notion du 03/11/2026",
+      "sensitivity": "internal",
+      "audiences": [
+        "observe"
+      ]
     }
   ]
 }
