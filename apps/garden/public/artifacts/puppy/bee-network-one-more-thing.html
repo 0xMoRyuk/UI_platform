@@ -13,8 +13,9 @@
 @media (prefers-color-scheme:light){:root{--page:#E6E7EF;--page-ink:#2E3466}}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--page);font-family:var(--font);overflow-x:hidden}
-#fit{position:relative;background:#0F1228;width:100%;height:100vh;height:100dvh;display:grid;place-items:center;overflow:hidden}
-#frame{position:relative;overflow:hidden;background:radial-gradient(120% 120% at 58% 42%,#333A73 0%,var(--navy) 38%,var(--deep) 100%);box-shadow:0 20px 70px rgba(0,0,0,.35)}
+#fit{position:relative;background:radial-gradient(120% 120% at 58% 42%,#333A73 0%,var(--navy) 38%,var(--deep) 100%);width:100%;height:100vh;height:100dvh;display:grid;place-items:center;overflow:hidden}
+#frame{position:relative;overflow:hidden;background:transparent}
+#fit:fullscreen{width:100vw;height:100vh}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
 #stage{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;color:#fff;pointer-events:none}
 .panel{position:absolute;left:72px;top:176px;width:560px;visibility:hidden}
@@ -31,19 +32,19 @@ html,body{margin:0;height:100%;background:var(--page);font-family:var(--font);ov
 #open .by{display:block;margin-top:22px;font-weight:700;font-size:25px;letter-spacing:.34em;text-transform:uppercase;color:var(--yellow)}
 #end{position:absolute;inset:0;visibility:hidden}
 #end header{position:absolute;left:0;right:0;top:30px;text-align:center}
-#end .ek{font-weight:800;font-size:15px;letter-spacing:.3em;text-transform:uppercase;color:var(--yellow)}
-#end h2{margin:6px 0 0;font-weight:900;font-size:50px;letter-spacing:-.022em;line-height:1.08}
-.card{position:absolute;width:376px;height:186px;padding:17px 20px;background:rgba(255,255,255,.965);color:var(--navy);border-radius:13px;border-top:6px solid var(--magenta);box-shadow:0 12px 30px rgba(10,12,40,.32);cursor:pointer;pointer-events:none;transition:box-shadow .2s,outline-color .2s;outline:3px solid transparent;outline-offset:2px;text-align:left;font:inherit;display:block}
+#end .ek{font-weight:800;font-size:18px;letter-spacing:.3em;text-transform:uppercase;color:var(--yellow)}
+#end h2{margin:6px 0 0;font-weight:900;font-size:54px;letter-spacing:-.022em;line-height:1.08}
+.card{position:absolute;width:420px;height:200px;padding:16px 22px;background:rgba(255,255,255,.965);color:var(--navy);border-radius:13px;border-top:6px solid var(--magenta);box-shadow:0 12px 30px rgba(10,12,40,.32);cursor:pointer;pointer-events:none;transition:box-shadow .2s,outline-color .2s;outline:3px solid transparent;outline-offset:2px;text-align:left;font:inherit;display:block}
 .card.on{outline-color:var(--yellow);box-shadow:0 18px 44px rgba(10,12,40,.5)}
-.card h3{margin:0;font-weight:800;font-size:21px;line-height:1.14;letter-spacing:-.01em}
-.card .fig{margin:6px 0 3px;font-weight:900;font-size:38px;line-height:1;color:var(--magenta);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.card .fig small{font-weight:700;font-size:15px;letter-spacing:0;color:var(--navy);margin-left:5px}
-.card p{margin:0;font-weight:500;font-size:15.5px;line-height:1.3;color:#3A3F6E}
-.band{position:absolute;left:72px;right:72px;top:792px;height:50px;display:flex;align-items:center;justify-content:space-between;gap:22px;font-size:17px;font-weight:600;color:#fff}
+.card h3{margin:0;font-weight:800;font-size:24px;line-height:1.14;letter-spacing:-.01em}
+.card .fig{margin:5px 0 3px;font-weight:900;font-size:42px;line-height:1;color:var(--magenta);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.card .fig small{font-weight:700;font-size:18px;letter-spacing:0;color:var(--navy);margin-left:5px}
+.card p{margin:0;font-weight:500;font-size:18px;line-height:1.28;color:#3A3F6E}
+.band{position:absolute;left:72px;right:72px;top:786px;height:56px;display:flex;align-items:center;justify-content:space-between;gap:22px;font-size:20px;font-weight:600;color:#fff}
 .band b{color:var(--yellow);font-weight:800}
-.cta{pointer-events:none;display:inline-flex;align-items:center;gap:9px;background:var(--yellow);color:var(--navy);font-weight:800;font-size:17px;padding:12px 22px;border-radius:9px;text-decoration:none;white-space:nowrap}
+.cta{pointer-events:none;display:inline-flex;align-items:center;gap:9px;background:var(--yellow);color:var(--navy);font-weight:800;font-size:20px;padding:13px 24px;border-radius:9px;text-decoration:none;white-space:nowrap}
 .cta:hover{background:#FFD65C}.cta:focus-visible,.card:focus-visible,#bar button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.src{position:absolute;right:72px;top:848px;font-size:12.5px;font-weight:500;color:var(--soft)}
+.src{position:absolute;right:72px;top:852px;font-size:15px;font-weight:500;color:var(--soft)}
 #bar{position:absolute;left:0;right:0;bottom:0;height:42px;display:flex;align-items:center;gap:10px;padding:0 14px;background:linear-gradient(transparent,rgba(9,11,33,.82));transition:opacity .35s;z-index:3;color:#fff}
 #bar.idle{opacity:0}
 #bar button{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:6px;font:700 13px var(--font);height:28px;min-width:32px;padding:0 9px;cursor:pointer}
@@ -189,7 +190,7 @@ const panels=[];
 SC.forEach((s,k)=>{if(!s.kick)return;const el=document.createElement("div");el.className="panel";el.innerHTML=`<div class="kick">${s.kick}</div><h2>${words(s.h)}</h2><p>${words(s.p)}</p>`+(s.n.length?`<div class="nums">${s.n.map(n=>`<div class="num"><b></b><span>${n[1]}</span></div>`).join("")}</div>`:"");stage.appendChild(el);panels[k]={el,ws:[...el.querySelectorAll(".w")],kick:el.querySelector(".kick"),nums:[...el.querySelectorAll(".num")],v:s.n}});
 const openEl=document.createElement("div");openEl.id="open";const OT="One more thing.";openEl.innerHTML=`<div><h1>${[...OT].map(c=>`<span class="l">${c}</span>`).join("")}</h1><span class="by">Bee Network</span></div>`;stage.appendChild(openEl);
 const letters=[...openEl.querySelectorAll(".l")],by=openEl.querySelector(".by");
-const endEl=document.createElement("div");endEl.id="end";endEl.innerHTML=`<header><div class="ek">One more thing</div><h2>Bee Network, en une page</h2></header>`+CARDS.map((c,i)=>`<button class="card" data-i="${i}" style="left:${i<3?60:1164}px;top:${146+(i%3)*208}px"><h3>${c.h}</h3><div class="fig">${c.fig}</div><p>${c.p}</p></button>`).join("")+`<div class="band"><span><b>Demain :</b> des fiches qui se tiennent à jour depuis les sources · en développement</span><a class="cta" href="bee-network-topologie.html" target="_blank" rel="noopener">Explorer Bee Network <span aria-hidden="true">↗</span></a></div><div class="src">Relevé du 14/10/2026. Une lecture, pas un tableau de bord en direct.</div>`;stage.appendChild(endEl);
+const endEl=document.createElement("div");endEl.id="end";endEl.innerHTML=`<header><div class="ek">One more thing</div><h2>Bee Network, en une page</h2></header>`+CARDS.map((c,i)=>`<button class="card" data-i="${i}" style="left:${i<3?44:1136}px;top:${138+(i%3)*214}px"><h3>${c.h}</h3><div class="fig">${c.fig}</div><p>${c.p}</p></button>`).join("")+`<div class="band"><span><b>Demain :</b> des fiches qui se tiennent à jour depuis les sources · en développement</span><a class="cta" href="bee-network-topologie.html" target="_blank" rel="noopener">Explorer Bee Network <span aria-hidden="true">↗</span></a></div><div class="src">Relevé du 14/10/2026. Une lecture, pas un tableau de bord en direct.</div>`;stage.appendChild(endEl);
 const cardEls=[...endEl.querySelectorAll(".card")],endHead=endEl.querySelector("header"),band=endEl.querySelector(".band"),srcEl=endEl.querySelector(".src"),cta=endEl.querySelector(".cta");
 document.getElementById("list").innerHTML=`<h2>Bee Network, en une page</h2><ul>${CARDS.map(c=>`<li><b>${c.h}</b>${c.p}</li>`).join("")}</ul>`;
 
@@ -204,9 +205,9 @@ frame.addEventListener("pointermove",e=>{const r=frame.getBoundingClientRect();m
 frame.addEventListener("pointerleave",()=>{mouse.on=false});
 
 /* ── Décor des formations, dessiné dans le repère V ── */
-const txt=(s,x,y,sz,col,w=700,al="left")=>{g.font=`${w} ${sz}px Montserrat,Segoe UI,sans-serif`;g.fillStyle=col;g.textAlign=al;g.fillText(s,x,y)};
+const TV=z=>z<16?Math.min(z*1.2,17):z;const txt=(s,x,y,sz,col,w=700,al="left")=>{sz=TV(sz);g.font=`${w} ${sz}px Montserrat,Segoe UI,sans-serif`;g.fillStyle=col;g.textAlign=al;g.fillText(s,x,y)};
 const circ=(x,y,r,col,a=1,st=false,lw=2)=>{g.globalAlpha=a;g.beginPath();g.arc(x,y,r,0,Math.PI*2);if(st){g.lineWidth=lw;g.strokeStyle=col;g.stroke()}else{g.fillStyle=col;g.fill()}g.globalAlpha=1};
-function pill(s,x,y,bg,col,al="center",sz=15){g.font=`800 ${sz}px Montserrat,sans-serif`;const w=g.measureText(s).width+24,h=sz+15,xx=al==="center"?x-w/2:x;g.fillStyle=bg;g.beginPath();g.roundRect(xx,y-h/2,w,h,h/2);g.fill();g.fillStyle=col;g.textAlign="center";g.textBaseline="middle";g.fillText(s,xx+w/2,y+1);g.textBaseline="alphabetic"}
+function pill(s,x,y,bg,col,al="center",sz=15){sz=TV(sz);g.font=`800 ${sz}px Montserrat,sans-serif`;const w=g.measureText(s).width+24,h=sz+15,xx=al==="center"?x-w/2:x;g.fillStyle=bg;g.beginPath();g.roundRect(xx,y-h/2,w,h,h/2);g.fill();g.fillStyle=col;g.textAlign="center";g.textBaseline="middle";g.fillText(s,xx+w/2,y+1);g.textBaseline="alphabetic"}
 const DEC={
  fiche(s,al){const p=out(s/1.1);g.globalAlpha=al*.16;const gr=g.createRadialGradient(440,360,0,440,360,270);gr.addColorStop(0,"#F7C338");gr.addColorStop(1,"rgba(247,195,56,0)");g.fillStyle=gr;g.beginPath();g.arc(440,360,270,0,7);g.fill();g.globalAlpha=al;circ(440,360,158*p,"#F7C338",al*.42,true,2);for(let k=0;k<3;k++){const q=((s*.32+k/3)%1);circ(440,360,160+q*170,"#F7C338",al*(1-q)*.35,true,1.5)}g.globalAlpha=al;pill("Startups Pool",440,570,"#F7C338","#2E3466");g.globalAlpha=1},
  reseau(s,al,hub){const ns=D.nodes,prog=hub?1:clamp((s-.6)/2.6);
@@ -304,7 +305,7 @@ function next(d){const k=curK();seek(SC[clamp(k+d,0,SC.length-1)].t0+(d>0?0:0));
 pp.onclick=()=>{if(t>=T-.01&&!playing)seek(0);setPlay(!playing)};
 document.getElementById("re").onclick=()=>{seek(0);setPlay(true)};
 st.onclick=()=>{stepMode=!stepMode;st.setAttribute("aria-pressed",String(stepMode))};
-document.getElementById("fs").onclick=()=>{document.fullscreenElement?document.exitFullscreen():frame.requestFullscreen&&frame.requestFullscreen()};
+document.getElementById("fs").onclick=()=>{const F=document.getElementById("fit");document.fullscreenElement?document.exitFullscreen():F.requestFullscreen&&F.requestFullscreen()};
 addEventListener("fullscreenchange",()=>setTimeout(fit,60));
 const scrub=e=>{const r=chap.getBoundingClientRect();seek(clamp((e.clientX-r.left)/r.width)*T)};
 chap.onpointerdown=e=>{chap.setPointerCapture(e.pointerId);scrub(e);chap.onpointermove=scrub};chap.onpointerup=()=>{chap.onpointermove=null};

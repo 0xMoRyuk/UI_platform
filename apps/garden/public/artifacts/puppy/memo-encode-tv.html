@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="fr" data-tv>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Ce qu'un mémo encode — lecture TV</title>
+<style>
+:root{
+  color-scheme: dark;
+  --page:#070706; --panel:#100f0d; --card:#151411; --line:#27241f; --text:#f2f0eb; --muted:#928c80; --faint:#5f5a51;
+  --acc:#c6f135; --amber:#f5a524; --red:#ef4444; --blue:#8fa8ff; --off:#2c2924; --on-acc:#0b0d06;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"Berkeley Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: light){
+  :root{
+    color-scheme: light;
+    --page:#f4f3f0; --panel:#ffffff; --card:#fbfaf7; --line:#e1ddd5; --text:#17150f; --muted:#625c50; --faint:#8b8578;
+    --acc:#4f7300; --amber:#a65f00; --red:#c8352b; --blue:#3b5bd6; --off:#e9e5dd; --on-acc:#ffffff;
+  }
+}
+
+*{box-sizing:border-box}
+html{scroll-snap-type:y proximity;scroll-behavior:smooth;background:var(--page)}
+body{margin:0;background:var(--page);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+.scene{min-height:100dvh;scroll-snap-align:start;display:grid;align-content:center;padding:64px max(16px,6vw) 84px}
+.scene>*{min-width:0;max-width:100%}
+.eyebrow{font:500 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--acc);margin:0 0 16px}
+h1,h2{margin:0;font-weight:500;letter-spacing:-.025em;text-wrap:balance;font-family:var(--mono);hyphens:auto;overflow-wrap:break-word}
+h1{font-size:clamp(30px,5.6vw,80px);line-height:1;letter-spacing:-.04em;max-width:20ch}
+h2{font-size:clamp(24px,3.6vw,48px);line-height:1.06;max-width:26ch}
+.lede{margin:20px 0 0;font-size:clamp(16px,1.5vw,20px);line-height:1.5;color:var(--muted);max-width:64ch;font-weight:300}
+.lede b{color:var(--text);font-weight:500}
+.note{margin-top:14px;font:12px/1.5 var(--mono);color:var(--faint);max-width:90ch;overflow-wrap:anywhere}
+code{font:12px var(--mono);color:var(--text);overflow-wrap:anywhere}
+.rv{opacity:0;translate:0 16px;transition:opacity .8s cubic-bezier(.2,.7,.2,1),translate .9s cubic-bezier(.2,.7,.2,1)}
+.scene.on .rv{opacity:1;translate:0 0}
+.scene.on .d1{transition-delay:.12s}.scene.on .d2{transition-delay:.24s}.scene.on .d3{transition-delay:.36s}.scene.on .d4{transition-delay:.48s}
+.nojs .rv{opacity:1;translate:none}
+.progress{position:fixed;top:0;left:0;height:2px;background:var(--acc);width:0;z-index:20;transition:width .5s}
+.hud{position:fixed;right:16px;bottom:14px;z-index:20;display:flex;gap:10px;align-items:center;font:12px var(--mono);color:var(--faint)}
+.hud b{color:var(--text);font-weight:500}
+.hud button{all:unset;cursor:pointer;width:30px;height:30px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;color:var(--muted);background:var(--panel)}
+.hud button:hover,.hud button:focus-visible{color:var(--text);border-color:var(--muted)}
+.figure{margin-top:28px;max-width:760px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:28px;max-width:1100px}
+.card{background:var(--card);border:1px solid var(--line);padding:18px 18px 16px;min-width:0}
+.card .k{font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--acc);margin:0 0 10px}
+.card .t{margin:0;font:500 16px/1.3 var(--mono);color:var(--text)}
+.card p{margin:8px 0 0;font-size:14px;line-height:1.5;color:var(--muted)}
+.nums{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:22px}
+.num{min-width:0}
+.num .v{font:500 clamp(28px,3.4vw,44px)/1 var(--mono);letter-spacing:-.03em;color:var(--text)}
+.num .k{font:12px/1.4 var(--mono);color:var(--faint);margin-top:6px}
+@media (max-width:560px){.scene{padding:48px 16px 84px}}
+
+html[data-tv]{overflow:hidden;scroll-snap-type:none;--W:1920px;--H:1080px;--ease:cubic-bezier(.2,.7,.2,1);--c-s:var(--acc);--c-f:var(--blue);--c-r:var(--amber);--c-p:var(--muted)}
+html[data-tv=air]{--H:1200px}
+html[data-tv] body{overflow:hidden;height:100vh}
+main{position:fixed;left:50%;top:50%;width:var(--W);height:var(--H);transform:translate(-50%,-50%) scale(var(--k,1));overflow:hidden;background:var(--page)}
+.tv{position:absolute;inset:0;display:grid;grid-template-columns:600px minmax(0,1fr);grid-template-rows:minmax(0,1fr) 58px;column-gap:72px;row-gap:18px;padding:60px 72px 24px}
+.recit{display:flex;flex-direction:column;min-width:0}
+.recit .eyebrow{font-size:17px;letter-spacing:.18em;margin:0 0 22px}
+.recit .cap{font:500 54px/1.05 var(--mono);letter-spacing:-.03em;margin:0;max-width:none}
+.recit .sub{margin:24px 0 0;font:300 24px/1.45 var(--sans);color:var(--muted);max-width:30ch}
+.recit .sub b{color:var(--text);font-weight:500}
+.recit>:not(.keys){transition:opacity .5s var(--ease)}.recit.swap>:not(.keys){opacity:0;transition-duration:.2s}
+.tv.ex .recit .eyebrow{color:var(--amber)}
+.stage{position:relative;min-width:0;min-height:0}
+.temp{position:absolute;inset:0;display:none;flex-direction:column;justify-content:center;gap:28px}
+.temp.cur{display:flex;animation:rise .9s var(--ease) .15s both}
+@keyframes rise{from{opacity:0;translate:0 18px}to{opacity:1;translate:0 0}}
+.foot{margin:0;font:16px/1.5 var(--mono);color:var(--faint)}.foot b{color:var(--muted);font-weight:500}
+/* ouverture */
+.tv .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:56px 56px;margin:0}
+.tv .num .v{font:500 86px/1 var(--mono);letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.tv .num .k{font:18px/1.4 var(--mono);color:var(--muted);margin-top:14px}
+.tv .num:nth-child(n+5) .v{color:var(--amber)}
+/* 01 anatomie */
+.temp[data-stage=anat]{flex-direction:row;align-items:center;gap:56px}
+.memo{flex:0 0 620px;background:var(--card);border:1px solid var(--line);padding:30px 32px}
+.mh{display:flex;gap:18px;align-items:center;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.mh .ic{font-size:40px}.mt{margin:0;font:500 26px/1.2 var(--mono)}.ms{margin:6px 0 0;font:15px var(--mono);color:var(--faint)}
+.mprops{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;padding:22px 0}
+.mp{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border:1px solid var(--line);font:17px var(--mono);color:var(--muted);transition:all .5s var(--ease)}
+.mp i{width:44px;height:8px;border-radius:4px;background:var(--off);transition:background .5s}
+.mbody{border-top:1px solid var(--line);padding-top:18px;display:flex;flex-direction:column;gap:10px;transition:all .5s}
+.mbh{margin:0 0 4px;font:15px var(--mono);color:var(--faint);letter-spacing:.08em;text-transform:uppercase}
+.mbody span{height:10px;border-radius:5px;background:var(--off);transition:background .5s}.mbody .sh{width:62%}
+.memo[data-on] .mp,.memo[data-on] .mbody{opacity:.28}
+.memo[data-on=s] [data-k=s],.memo[data-on=f] [data-k=f],.memo[data-on=r] [data-k=r],.memo[data-on=p] [data-k=p]{opacity:1;color:var(--text);border-color:var(--c)}
+[data-k=s]{--c:var(--c-s)}[data-k=f]{--c:var(--c-f)}[data-k=r]{--c:var(--c-r)}[data-k=p]{--c:var(--c-p)}
+.memo[data-on] .mp[data-k] i{background:var(--off)}
+.memo[data-on=s] [data-k=s] i,.memo[data-on=f] [data-k=f] i,.memo[data-on=r] [data-k=r] i{background:var(--c)}
+.memo[data-on=p] .mbody span{background:var(--c-p)}
+.legend{display:flex;flex-direction:column;gap:26px;min-width:0}
+.lg{display:grid;grid-template-columns:22px minmax(0,1fr);gap:18px;opacity:.35;transition:opacity .5s}.lg.on{opacity:1}
+.lg b{width:22px;height:22px;border-radius:4px;background:var(--c);margin-top:6px}
+.lg p{margin:0;font:500 28px/1.2 var(--mono)}.lg small{display:block;margin-top:6px;font:300 19px/1.4 var(--sans);color:var(--muted)}
+/* 02 types */
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+.ty{background:var(--card);border:1px solid var(--line);padding:28px 28px 26px;opacity:.4;transition:all .6s var(--ease)}
+.ty.on{opacity:1;border-color:var(--acc);translate:0 -8px}
+.ty .k{margin:0;font:500 14px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+.ty .t{margin:12px 0 0;font:500 34px/1.1 var(--mono)}
+.ty dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 16px;margin:24px 0 0}
+.ty dt{font:14px var(--mono);color:var(--faint);padding-top:3px}.ty dd{margin:0;font:18px/1.4 var(--sans);color:var(--text)}
+.ty code{display:inline-block;font:15px var(--mono);border:1px solid var(--line);padding:2px 8px;margin:0 4px 6px 0;color:var(--text)}
+.ty .d{margin:22px 0 0;font:300 19px/1.45 var(--sans);color:var(--muted)}
+/* 03 remontée */
+.flow{display:grid;grid-template-columns:470px 110px minmax(0,1fr);align-items:center;gap:20px}
+.fm,.ff{background:var(--card);border:1px solid var(--line);padding:28px}
+.fm .k,.ff .k{margin:0 0 20px;font:500 14px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.chk{display:flex;align-items:center;gap:16px;font:20px var(--mono);white-space:nowrap;color:var(--faint);padding:12px 0;transition:color .4s}
+.chk b{width:30px;height:30px;border:2px solid var(--faint);border-radius:6px;display:grid;place-items:center;transition:all .4s}
+.chk.on{color:var(--text)}.chk.on b{background:var(--acc);border-color:var(--acc)}.chk.on b::after{content:"✓";color:var(--on-acc);font:600 18px var(--sans)}
+.fa svg{width:110px;fill:none;stroke:var(--faint);stroke-width:3;transition:stroke .4s}.flow.ok .fa svg{stroke:var(--acc)}
+.zone{position:relative;border:1px solid var(--line);padding:16px 18px;transition:all .5s}
+.zone p{margin:0;font:500 22px var(--mono);color:var(--faint);transition:color .5s}.zone small{font:300 17px var(--sans);color:var(--faint)}
+.zones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.zones .zone p{font-size:18px}
+.zone .pip{position:absolute;right:14px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:transparent;transition:background .5s}
+.zone.lit{border-color:var(--acc)}.zone.lit p{color:var(--text)}.zone.lit .pip{background:var(--acc)}
+.zones .zone .pip{right:8px;top:10px;margin:0;width:10px;height:10px}
+.verdict{margin:22px 0 0;font:300 21px/1.4 var(--sans);color:var(--muted);min-height:2.8em}.verdict b{color:var(--text);font-weight:500}
+/* 04 journal */
+.jour{display:flex;flex-direction:column;gap:16px}
+.jr{display:grid;grid-template-columns:360px minmax(0,1fr) 150px;align-items:center;gap:24px;opacity:.45;transition:opacity .5s}.jr.on{opacity:1}
+.jr .n{margin:0;font:500 22px/1.2 var(--mono)}.jr .n small{display:block;font:15px var(--mono);color:var(--faint);margin-top:4px}
+.jr .bar{height:22px;background:var(--off);border-radius:3px;overflow:hidden}
+.jr .bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:3px;transition:width 1.4s var(--ease)}
+.temp.cur .jr .bar i{width:calc(var(--w) * 100%)}
+.jr .v{margin:0;font:500 34px var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+.jour .foot{margin-top:14px}
+/* 05 réflexes */
+.refl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.rf{background:var(--card);border:1px solid var(--line);padding:34px 30px;opacity:0;translate:0 20px;transition:opacity .7s var(--ease),translate .8s var(--ease)}
+.temp.cur .rf{opacity:1;translate:0 0}.temp.cur .rf:nth-child(2){transition-delay:.5s}.temp.cur .rf:nth-child(3){transition-delay:1s}.temp.cur .rf:nth-child(1){transition-delay:.1s}
+.rf .k{margin:0;font:500 64px/1 var(--mono);color:var(--acc)}.rf .t{margin:22px 0 0;font:500 32px/1.15 var(--mono)}.rf .p{margin:16px 0 0;font:300 22px/1.45 var(--sans);color:var(--muted)}
+/* exercices */
+.temp[data-stage^=m]{justify-content:flex-start}
+.exs{display:flex;flex-direction:column;height:100%;min-height:0}
+.exh{display:flex;align-items:baseline;gap:24px;font:15px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding-bottom:16px;border-bottom:1px solid var(--line)}
+.exh .clock{margin-left:auto;font:500 60px/1 var(--mono);letter-spacing:0;color:var(--text);text-transform:none;font-variant-numeric:tabular-nums;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.55}}.exh .clock.low{color:var(--amber)}.exh .clock.zero{color:var(--red)}
+.exs.done .exh .r{opacity:0}
+.exc{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:32px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center;flex:1 1 0;min-height:0}
+.exc .q{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;align-items:center}
+.exc .q b{font:500 17px var(--mono);color:var(--amber);border:1px solid var(--amber);border-radius:50%;width:38px;height:38px;display:grid;place-items:center}
+.exc .q p{margin:0;font:500 27px/1.25 var(--mono)}
+.exc .a{opacity:0;translate:16px 0;padding-left:28px;border-left:3px solid var(--off);transition:opacity .6s var(--ease),translate .7s var(--ease),border-color .3s}
+.exc.on .a{opacity:1;translate:0 0;border-left-color:var(--amber)}
+.exc .ak{margin:0;font:500 28px/1.2 var(--mono)}.exc .aw{margin:6px 0 0;font:300 20px/1.4 var(--sans);color:var(--muted)}
+.ret{margin:0;padding-top:18px;font:300 23px/1.45 var(--sans);color:var(--text);opacity:0;transition:opacity .6s}
+.ret b{color:var(--amber);font:500 15px var(--mono);letter-spacing:.12em;text-transform:uppercase;margin-right:14px}
+.exs.done .ret{opacity:1}
+/* rail */
+.rail{grid-column:1/-1;display:flex;align-items:flex-end;gap:16px;font-family:var(--mono);position:relative}
+.seg{all:unset;cursor:pointer;flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:9px;color:var(--faint);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg b{font-weight:500;margin-right:8px}.seg .bar{height:3px;background:var(--off);border-radius:2px;overflow:hidden}
+.seg .bar i{display:block;height:100%;width:0;background:var(--acc)}
+.seg.cur{color:var(--text)}.seg.cur b{color:var(--acc)}.seg.done .bar i{width:100%!important;background:var(--muted)}
+.seg.ex b,.seg.ex.cur b{color:var(--amber)}.seg.ex .bar i{background:var(--amber)}
+.keys{margin-top:auto;color:var(--faint);font:14px/1.7 var(--mono);transition:opacity .4s;max-width:560px}.keys b{color:var(--muted);font-weight:500}.keys .pz{color:var(--amber)}
+html.idle .keys{opacity:0}
+@media (prefers-reduced-motion:reduce){.temp,.temp.cur,.rf,.jr .bar i,.exc .a{transition:none;animation:none}}
+</style>
+<!--garden-theme:start-->
+<script>
+(function(){
+  var q = null; try { q = new URLSearchParams(location.search).get("theme"); } catch (e) {}
+  var h = location.hostname || "";
+  // 2026-10-13 (Mo : « Set light theme default ») : clair partout par défaut, garden compris ;
+  // ?theme=dark force le sombre. L'hôte n'est plus lu (gardé pour un retour éventuel à la règle par hôte).
+  var dark = (q === "dark" || q === "light") ? q === "dark" : false;
+  var want = dark ? "dark" : "light";
+  document.documentElement.setAttribute("data-garden-theme", want);
+  var RX = /\(\s*prefers-color-scheme\s*:\s*(dark|light)\s*\)/gi;
+  function rewrite(text){
+    return text.split(",").map(function(item){
+      var off = false;
+      var out = item.replace(RX, function(_, m){ if (m.toLowerCase() !== want) off = true; return "(min-width:0px)"; });
+      return off ? "not all" : out.trim();
+    }).join(", ");
+  }
+  function fix(rules){
+    for (var i = 0; i < rules.length; i++){
+      var r = rules[i];
+      if (r.media && r.media.mediaText && /prefers-color-scheme/i.test(r.media.mediaText)) r.media.mediaText = rewrite(r.media.mediaText);
+      if (r.cssRules) fix(r.cssRules);
+    }
+  }
+  var done = new WeakSet();
+  function all(){
+    for (var i = 0; i < document.styleSheets.length; i++){
+      var sh = document.styleSheets[i]; if (done.has(sh)) continue;
+      try { fix(sh.cssRules); done.add(sh); } catch (e) {}
+    }
+  }
+  var mm = window.matchMedia && window.matchMedia.bind(window);
+  if (mm) window.matchMedia = function(query){
+    var m = /prefers-color-scheme\s*:\s*(dark|light)/i.exec(query || "");
+    if (!m) return mm(query);
+    return { matches: m[1].toLowerCase() === want, media: query, onchange: null,
+      addListener: function(){}, removeListener: function(){}, addEventListener: function(){},
+      removeEventListener: function(){}, dispatchEvent: function(){ return false; } };
+  };
+  all();
+  document.addEventListener("DOMContentLoaded", all);
+  window.addEventListener("load", all);
+})();
+</script>
+<!--garden-theme:end-->
+</head>
+<body>
+<main>
+<div class="tv">
+<div class="recit"><p class="eyebrow"></p><h2 class="cap"></h2><p class="sub"></p><span class="keys"><span class="pz"></span> · <b>Espace</b> pause · <b>←→</b> temps · <b>1–9 0</b> saut · <b>R</b> révéler · <b>A</b> auto · <b>F</b> plein écran</span></div>
+<div class="stage"><div class="temp" data-stage="open"><div class="nums"><div class="num"><div class="v" data-n="23348">23 348</div><div class="k">mémos</div></div><div class="num"><div class="v" data-n="65">65</div><div class="k">types · 56 actifs</div></div><div class="num"><div class="v" data-n="7458">7 458</div><div class="k">avec un résumé</div></div><div class="num"><div class="v" data-n="12431">12 431</div><div class="k">avec un fichier</div></div><div class="num"><div class="v" data-n="167">167</div><div class="k">sans startup</div></div><div class="num"><div class="v" data-n="27">27</div><div class="k">sans type</div></div></div>
+<p class="foot">relevé du journal au 26/11/2026 · comptes seulement</p></div>
+<div class="temp" data-stage="anat"><div class="memo">
+<div class="mh"><span class="ic">📝</span><div><p class="mt">Puppy.xyz — Rapport narratif T3-2026</p><p class="ms">démonstration · Is Demo · données fictives</p></div></div>
+<div class="mprops"><div class="mp" data-k="s"><span>Date</span><i></i></div><div class="mp" data-k="s"><span>Résumé du memo</span><i></i></div><div class="mp" data-k="s"><span>Météo</span><i></i></div><div class="mp" data-k="s"><span>Destination</span><i></i></div><div class="mp" data-k="s"><span>Files &amp; media</span><i></i></div><div class="mp" data-k="s"><span>Is Demo</span><i></i></div><div class="mp" data-k="f"><span>Startup</span><i></i></div><div class="mp" data-k="f"><span>Lead</span><i></i></div><div class="mp" data-k="f"><span>Lead Platform</span><i></i></div><div class="mp" data-k="f"><span>Outcome</span><i></i></div><div class="mp" data-k="f"><span>Sector</span><i></i></div><div class="mp" data-k="f"><span>Zones</span><i></i></div><div class="mp" data-k="r"><span>Famille</span><i></i></div><div class="mp" data-k="r"><span>Étape</span><i></i></div><div class="mp" data-k="r"><span>Actif</span><i></i></div></div>
+<div class="mbody" data-k="p"><p class="mbh">Corps de la page</p><span></span><span></span><span class="sh"></span><span></span></div>
+</div>
+<div class="legend"><div class="lg" data-k="s"><b></b><div><p>Saisi dans le mémo</p><small>se corrige dans le mémo</small></div></div><div class="lg" data-k="f"><b></b><div><p>Remonté de la fiche</p><small>par Startups Pool · se corrige sur la fiche</small></div></div><div class="lg" data-k="r"><b></b><div><p>Remonté du registre</p><small>par Type de mémo · rôle du Lab</small></div></div><div class="lg" data-k="p"><b></b><div><p>Écrit dans la page</p><small>la structure vient du modèle du type</small></div></div></div></div>
+<div class="temp" data-stage="m1"><div class="exs"><div class="exh"><span>exercice M1</span><span class="r">R · révéler la réponse suivante</span><span class="clock" data-clock>10:00</span></div>
+<div class="exc" data-i="0"><div class="q"><b>1</b><p>La date de l'échange</p></div><div class="a"><p class="ak">saisie</p><p class="aw">Date — le jour de l'échange, pas celui de la saisie</p></div></div><div class="exc" data-i="1"><div class="q"><b>2</b><p>La météo du trimestre</p></div><div class="a"><p class="ak">saisie</p><p class="aw">Météo</p></div></div><div class="exc" data-i="2"><div class="q"><b>3</b><p>Le Lead de la startup</p></div><div class="a"><p class="ak">remonté · fiche</p><p class="aw">par Startups Pool — se corrige sur la fiche</p></div></div><div class="exc" data-i="3"><div class="q"><b>4</b><p>La famille du mémo</p></div><div class="a"><p class="ak">remonté · registre</p><p class="aw">par Type de mémo — change avec le type</p></div></div><div class="exc" data-i="4"><div class="q"><b>5</b><p>Le fait marquant</p></div><div class="a"><p class="ak">saisi</p><p class="aw">Résumé du memo, trois phrases au plus</p></div></div><div class="exc" data-i="5"><div class="q"><b>6</b><p>L'Outcome de la startup</p></div><div class="a"><p class="ak">remonté · fiche</p><p class="aw">par Startups Pool</p></div></div><div class="exc" data-i="6"><div class="q"><b>7</b><p>L'analyse détaillée</p></div><div class="a"><p class="ak">page</p><p class="aw">dans la structure du modèle du type</p></div></div>
+<p class="ret"><b>à retenir</b>Le mémo porte l'échange ; la fiche porte la startup ; le registre porte la catégorie.</p></div></div>
+<div class="temp" data-stage="type"><div class="types"><div class="ty" data-i="0"><p class="k">1 · Application review</p><p class="t">Candidature</p>
+<dl><dt>modèle</dt><dd>aucun modèle</dd><dt>obligatoires</dt><dd><code>Startups Pool</code> <code>description</code></dd><dt>startup</dt><dd>requise</dd></dl><p class="d">Les réponses du candidat, écrites par l'intake à la réception.</p></div><div class="ty" data-i="1"><p class="k">4 · Comité</p><p class="t">Decision Process</p>
+<dl><dt>modèle</dt><dd>Decision Process</dd><dt>obligatoires</dt><dd><code>Résumé du memo</code> <code>Startups Pool</code></dd><dt>startup</dt><dd>requise</dd></dl><p class="d">Un seul mémo par dossier : screening, votes à chaque étape, boutons de décision.</p></div><div class="ty" data-i="2"><p class="k">Cycle</p><p class="t">Call Trimestriel</p>
+<dl><dt>modèle</dt><dd>Call Plateforme</dd><dt>obligatoires</dt><dd><code>Résumé du memo</code> <code>Startups Pool</code> <code>Destination</code></dd><dt>startup</dt><dd>requise</dd></dl><p class="d">Prise de notes, puis l'analyse du Lead Plateforme en sept rubriques.</p></div></div>
+<p class="foot">65 types · 56 actifs · 7 familles — le <b>registre des mémos</b> les tient, un par ligne.</p></div>
+<div class="temp" data-stage="m2"><div class="exs"><div class="exh"><span>exercice M2</span><span class="r">R · révéler la réponse suivante</span><span class="clock" data-clock>10:00</span></div>
+<div class="exc" data-i="0"><div class="q"><b>1</b><p>Candidature</p></div><div class="a"><p class="ak">aucun modèle · 1 · Application review</p><p class="aw">Startups Pool, description — écrite par l'intake à la réception</p></div></div><div class="exc" data-i="1"><div class="q"><b>2</b><p>Decision Process</p></div><div class="a"><p class="ak">modèle Decision Process · 4 · Comité</p><p class="aw">Résumé du memo, Startups Pool — un seul mémo par dossier</p></div></div><div class="exc" data-i="2"><div class="q"><b>3</b><p>Call Trimestriel</p></div><div class="a"><p class="ak">modèle Call Plateforme · Cycle</p><p class="aw">Résumé du memo, Startups Pool, Destination</p></div></div><div class="exc" data-i="3"><div class="q"><b>4</b><p>La décision du comité</p></div><div class="a"><p class="ak">par les boutons</p><p class="aw">rejet → Outcome · passage → étape suivante ; la fiche la relit par rollup</p></div></div>
+<p class="ret"><b>à retenir</b>Le type fixe ce qu'on doit écrire, et où la décision devient une donnée.</p></div></div>
+<div class="temp" data-stage="flow"><div class="flow">
+<div class="fm"><p class="k">le mémo</p><div class="chk" data-c="0"><b></b>rattaché · Startups Pool</div><div class="chk" data-c="1"><b></b>typé · Type de mémo</div></div>
+<div class="fa"><svg viewBox="0 0 120 40" aria-hidden="true"><path d="M2 20 H108"/><path d="M98 9 L112 20 L98 31"/></svg></div>
+<div class="ff"><p class="k">la fiche startup</p>
+<div class="zone z0"><p>🕰️ Chronologie</p><small>le dernier mois, par date de création</small><span class="pip"></span></div>
+<div class="zones"><div class="zone zs" data-z="0"><p>Identité</p><span class="pip"></span></div><div class="zone zs" data-z="1"><p>Finance</p><span class="pip"></span></div><div class="zone zs" data-z="2"><p>Juridique</p><span class="pip"></span></div><div class="zone zs" data-z="3"><p>Décision</p><span class="pip"></span></div><div class="zone zs" data-z="4"><p>Traction</p><span class="pip"></span></div></div>
+<p class="verdict"></p></div></div></div>
+<div class="temp" data-stage="m3"><div class="exs"><div class="exh"><span>exercice M3</span><span class="r">R · révéler la réponse suivante</span><span class="clock" data-clock>10:00</span></div>
+<div class="exc" data-i="0"><div class="q"><b>1</b><p>Le mémo le plus récent</p></div><div class="a"><p class="ak">en tête de la Chronologie</p><p class="aw">le dernier mois seulement — retirer le filtre de temps montre tout</p></div></div><div class="exc" data-i="1"><div class="q"><b>2</b><p>La décision du Decision Process</p></div><div class="a"><p class="ak">son résumé, sans ouvrir</p><p class="aw">« Go le 19/06/2025, SAFE 150 k€ » (données fictives)</p></div></div><div class="exc" data-i="2"><div class="q"><b>3</b><p>Le pitch deck</p></div><div class="a"><p class="ak">là, mais vide</p><p class="aw">Files &amp; media vide : le mémo apparaît, la pièce manque</p></div></div>
+<p class="ret"><b>à retenir</b>La fiche ne montre que ce que les mémos portent.</p></div></div>
+<div class="temp" data-stage="m4"><div class="exs"><div class="exh"><span>exercice M4</span><span class="r">R · révéler la réponse suivante</span><span class="clock" data-clock>15:00</span></div>
+<div class="exc" data-i="0"><div class="q"><b>1</b><p>Avant toute saisie</p></div><div class="a"><p class="ak">cocher Is Demo</p><p class="aw">les boutons ne le cochent pas</p></div></div><div class="exc" data-i="1"><div class="q"><b>2</b><p>Ce que pose le bouton</p></div><div class="a"><p class="ak">startup + deux types</p><p class="aw">Call Trimestriel et Cycle 2 ; il met aussi à jour l'étape de la startup</p></div></div><div class="exc" data-i="2"><div class="q"><b>3</b><p>Ce qui reste à vous</p></div><div class="a"><p class="ak">date, résumé, Destination</p><p class="aw">trois phrases : un fait, une décision, une prochaine étape</p></div></div><div class="exc" data-i="3"><div class="q"><b>4</b><p>Où le retrouver</p></div><div class="a"><p class="ak">Chronologie de la fiche</p><p class="aw">sous « aujourd'hui »</p></div></div>
+<p class="ret"><b>à retenir</b>Le bouton rattache et type ; le sens reste à écrire.</p></div></div>
+<div class="temp" data-stage="jour"><div class="jour"><div class="jr" data-i="0"><p class="n">Pipeline investissement<small>23 types · 15 actifs</small></p><div class="bar"><i style="--w:1.0000"></i></div><p class="v">10 204</p></div><div class="jr" data-i="1"><p class="n">Actifs &amp; fichiers<small>6 types</small></p><div class="bar"><i style="--w:0.9763"></i></div><p class="v">9 726</p></div><div class="jr" data-i="2"><p class="n">Juridique<small>7 types</small></p><div class="bar"><i style="--w:0.5558"></i></div><p class="v">3 152</p></div><div class="jr" data-i="3"><p class="n">Accompagnement<small>12 types · 11 actifs</small></p><div class="bar"><i style="--w:0.2249"></i></div><p class="v">516</p></div><div class="jr" data-i="4"><p class="n">Reporting &amp; communication<small>5 types</small></p><div class="bar"><i style="--w:0.1605"></i></div><p class="v">263</p></div><div class="jr" data-i="5"><p class="n">Notes &amp; système<small>6 types</small></p><div class="bar"><i style="--w:0.1559"></i></div><p class="v">248</p></div><div class="jr" data-i="6"><p class="n">Valorisation<small>6 types</small></p><div class="bar"><i style="--w:0.1306"></i></div><p class="v">174</p></div>
+<p class="foot">barres en échelle racine carrée · 24 283 liens type × mémo (un mémo peut porter deux types) · relevé du 26/11/2026</p></div></div>
+<div class="temp" data-stage="m5"><div class="exs"><div class="exh"><span>exercice M5</span><span class="r">R · révéler la réponse suivante</span><span class="clock" data-clock>15:00</span></div>
+<div class="exc" data-i="0"><div class="q"><b>1</b><p>Sans startup</p></div><div class="a"><p class="ak">167 au 26/11/2026</p><p class="aw">sur aucune fiche ; Lead et Outcome vides</p></div></div><div class="exc" data-i="1"><div class="q"><b>2</b><p>Sans type</p></div><div class="a"><p class="ak">27 au 26/11/2026</p><p class="aw">ni famille, ni étape, ni section ; Chronologie seulement</p></div></div><div class="exc" data-i="2"><div class="q"><b>3</b><p>Qui complète</p></div><div class="a"><p class="ak">l'auteur du mémo</p><p class="aw">les cas sans type : signalés au Lab, arbitrés dans une opération de typage</p></div></div>
+<p class="ret"><b>à retenir</b>Un mémo n'existe pour l'équipe que rattaché et typé.</p></div></div>
+<div class="temp" data-stage="fin"><div class="refl"><div class="rf"><p class="k">1</p><p class="t">Rattacher et typer</p><p class="p">dès la création : sans eux, le mémo ne remonte nulle part.</p></div><div class="rf"><p class="k">2</p><p class="t">Résumer en trois phrases</p><p class="p">un fait, une décision, une prochaine étape. C'est ce que la fiche affiche.</p></div><div class="rf"><p class="k">3</p><p class="t">Corriger à la source</p><p class="p">une valeur remontée se corrige sur la fiche ou dans le registre, jamais dans le mémo.</p></div></div></div></div>
+<nav class="rail" aria-label="Les temps"><button class="seg" aria-label="Temps 1"><span>Ouverture</span><span class="bar"><i></i></span></button><button class="seg" aria-label="Temps 2"><span><b>01</b>L'anatomie</span><span class="bar"><i></i></span></button><button class="seg ex" aria-label="Temps 3"><span><b>M1</b>Exercice</span><span class="bar"><i></i></span></button><button class="seg" aria-label="Temps 4"><span><b>02</b>Le type</span><span class="bar"><i></i></span></button><button class="seg ex" aria-label="Temps 5"><span><b>M2</b>Exercice</span><span class="bar"><i></i></span></button><button class="seg" aria-label="Temps 6"><span><b>03</b>La remontée</span><span class="bar"><i></i></span></button><button class="seg ex" aria-label="Temps 7"><span><b>M3</b>Exercice</span><span class="bar"><i></i></span></button><button class="seg ex" aria-label="Temps 8"><span><b>M4</b>Exercice</span><span class="bar"><i></i></span></button><button class="seg" aria-label="Temps 9"><span><b>04</b>Le journal</span><span class="bar"><i></i></span></button><button class="seg ex" aria-label="Temps 10"><span><b>M5</b>Exercice</span><span class="bar"><i></i></span></button><button class="seg" aria-label="Temps 11"><span><b>05</b>Trois réflexes</span><span class="bar"><i></i></span></button></nav>
+</div>
+</main>
+<script>const __DATA__ = {"asof":"2026-11-26","source":"memos-2026-11-26.json","counts":{"memos":23348,"types":65,"actifs":56,"familles":7,"liens":24283,"resumes":7458,"fichiers":12431,"sansStartup":167,"sansType":27},"familles":[{"n":"Pipeline investissement","v":10204},{"n":"Actifs & fichiers","v":9726},{"n":"Juridique","v":3152},{"n":"Accompagnement","v":516},{"n":"Reporting & communication","v":263},{"n":"Notes & système","v":248},{"n":"Valorisation","v":174}]};</script>
+<script>
+(function(){
+  var root = document.documentElement;
+  function want(){
+    var forced = root.getAttribute("data-theme");
+    if (forced === "dark" || forced === "light") return forced;
+    var g = root.getAttribute("data-garden-theme");
+    if (g === "dark" || g === "light") return g;
+    return (window.matchMedia && matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark";
+  }
+  function apply(){ var t = want(); document.querySelectorAll(".iso").forEach(function(el){ el.setAttribute("data-theme", t); }); }
+  apply();
+  new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ["data-theme", "data-garden-theme"] });
+  if (window.matchMedia) { var mq = matchMedia("(prefers-color-scheme: light)"); if (mq.addEventListener) mq.addEventListener("change", apply); }
+})();</script>
+<script>
+const T = [{"id":"open","kind":"c","dur":16,"eyebrow":"atelier · bee network","cap":"Ce qu'un mémo encode","sub":"Ce que je sais de cette startup, <b>où est-ce écrit ?</b> Presque toujours dans un mémo."},{"id":"anat","kind":"c","dur":26,"eyebrow":"01 · l'anatomie d'un mémo","cap":"Quatre sortes d'information","sub":"Ce qu'on saisit, ce qui remonte de la fiche, ce qui remonte du registre, ce qu'on écrit dans la page."},{"id":"m1","kind":"x","dur":600,"eyebrow":"exercice M1 · démonstration Puppy.xyz","cap":"Saisi, remonté ou écrit dans la page ?","sub":"Sur le mémo de démonstration « Puppy.xyz — Rapport narratif T3-2026 », d'où vient chaque information ?"},{"id":"type","kind":"c","dur":24,"eyebrow":"02 · le type fixe le contenu","cap":"Choisir le type, c'est choisir ce qu'on écrira","sub":"Modèle de page, propriétés obligatoires, startup requise, étape du parcours : le <b>registre</b> les donne."},{"id":"m2","kind":"x","dur":600,"eyebrow":"exercice M2 · démonstration Puppy.xyz","cap":"Ce que le type impose","sub":"Pour chaque type : modèle, propriétés obligatoires, étape. Et où s'encode la décision ?"},{"id":"flow","kind":"c","dur":22,"eyebrow":"03 · où le mémo remonte","cap":"Rattaché et typé, il remonte","sub":"Sur la fiche, la <b>Chronologie</b> montre le dernier mois ; les <b>sections</b> filtrent par type."},{"id":"m3","kind":"x","dur":600,"eyebrow":"exercice M3 · démonstration Puppy.xyz","cap":"Retrouver un mémo depuis la fiche","sub":"Sur la fiche Puppy.xyz (DataRoom), sans ouvrir la base Memo :"},{"id":"m4","kind":"x","dur":900,"eyebrow":"exercice M4 · démonstration Puppy.xyz","cap":"Encoder un call de cycle","sub":"Fiche d'accompagnement Puppy.xyz : bouton Cycle 2, puis compléter le mémo créé."},{"id":"jour","kind":"c","dur":26,"eyebrow":"04 · le journal au 26/11/2026","cap":"23 348 mémos, sept familles","sub":"Octobre compte 13 323 créations, dont 10 531 avec fichier : la <b>reprise des fichiers</b> du 27/10, pas un mois d'activité."},{"id":"m5","kind":"x","dur":900,"eyebrow":"exercice M5 · démonstration Puppy.xyz","cap":"Les mémos qui se perdent","sub":"Vue personnelle de Memo : type vide OU startup vide, hors Is Demo. Ne rien modifier."},{"id":"fin","kind":"c","dur":22,"eyebrow":"05 · ce qu'une machine peut en tirer","cap":"Ce qui n'est pas encodé ne se rattrape pas","sub":"Chaque modification d'un mémo part sur le bus interne ; au 14/10, personne ne l'écoute encore. Ce qu'on en tirera dépend de ce qu'on encode."}];
+const root = document.documentElement, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let i = -1, t = 0, paused = false, autoRun = true, last = performance.now(), idleT;
+const PROF = { tv: [1920, 1080], air: [1920, 1200] };
+let prof = new URLSearchParams(location.search).get("deck") === "air" ? "air" : "tv";
+function fit(){ const [W, H] = PROF[prof]; root.dataset.tv = prof; root.style.setProperty("--k", Math.min(innerWidth / W, innerHeight / H)); }
+fit(); addEventListener("resize", fit);
+const fmtN = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, "\u202f");
+function count(){ $$(".temp[data-stage=open] .num .v").forEach((el, k) => { const n = +el.dataset.n; if (still) { el.textContent = fmtN(n); return; } const t0 = performance.now() + k * 140, D = n > 999 ? 2000 : 700;
+  const f = now => { const x = Math.max(0, Math.min(1, (now - t0) / D)); el.textContent = fmtN(Math.round(n * (1 - Math.pow(1 - x, 4)))); if (x < 1) requestAnimationFrame(f); }; el.textContent = "0"; requestAnimationFrame(f); }); }
+function recit(tp){ const r = $(".recit"); r.classList.add("swap"); setTimeout(() => { $(".recit .eyebrow").textContent = tp.eyebrow; $(".recit .cap").textContent = tp.cap; $(".recit .sub").innerHTML = tp.sub; r.classList.remove("swap"); }, 230); }
+function go(n, byHand){ if (byHand) autoRun = false; n = (n + T.length) % T.length; i = n; t = 0; const tp = T[i];
+  $(".tv").classList.toggle("ex", tp.kind === "x");
+  $$(".temp").forEach(el => el.classList.toggle("cur", el.dataset.stage === tp.id));
+  $$(".seg").forEach((s, k) => { s.classList.toggle("cur", k === i); s.classList.toggle("done", k < i); s.querySelector("i").style.width = "0"; });
+  recit(tp);
+  if (tp.id === "open") count();
+  if (tp.kind === "x") { const st = $(".temp.cur .exs"); st.classList.remove("done"); st.querySelectorAll(".exc").forEach(c => c.classList.remove("on")); }
+  pz(); }
+function reveal(){ const st = $(".temp.cur .exs"); if (!st) return; const nx = st.querySelector(".exc:not(.on)"); if (nx) nx.classList.add("on"); if (!st.querySelector(".exc:not(.on)")) st.classList.add("done"); }
+function clock(tp){ const el = $(".temp.cur [data-clock]"); if (!el) return; const s = Math.max(0, Math.ceil(tp.dur - t)); el.textContent = String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); el.classList.toggle("low", s > 0 && s <= 60); el.classList.toggle("zero", s === 0); }
+// animations des temps de contenu, pilotées par t
+const SORT = ["s", "f", "r", "p"];
+function animate(tp){
+  if (tp.id === "anat") { const k = SORT[Math.floor(t / (tp.dur / 4)) % 4]; const m = $(".memo"); if (m.dataset.on !== k) { m.dataset.on = k; $$(".lg").forEach(l => l.classList.toggle("on", l.dataset.k === k)); } }
+  if (tp.id === "type") { const k = Math.floor(t / (tp.dur / 3)) % 3; $$(".ty").forEach(c => c.classList.toggle("on", +c.dataset.i === k)); }
+  if (tp.id === "flow") { const ph = Math.floor(t / (tp.dur / 4)) % 4; const a = ph >= 1, b = ph >= 2, ok = ph === 2 || ph === 3;
+    const cs = $$(".chk"); cs[0].classList.toggle("on", ph === 1 || ph === 2 || ph === 3); cs[1].classList.toggle("on", ph === 2);
+    $(".flow").classList.toggle("ok", ph === 2); $(".z0").classList.toggle("lit", ph === 1 || ph === 2 || ph === 3);
+    $$(".zs").forEach(z => z.classList.toggle("lit", ph === 2 && (+z.dataset.z === 3 || +z.dataset.z === 0)));
+    const v = ["Ni startup ni type : <b>le mémo n'apparaît nulle part</b> sur la fiche.", "Rattaché, sans type : la Chronologie le montre, <b>aucune section</b>.", "Rattaché et typé : la Chronologie <b>et</b> la section de son type.", "Rattaché, sans type : la Chronologie le montre, <b>aucune section</b>."][ph];
+    const el = $(".verdict"); if (el.dataset.ph !== String(ph)) { el.dataset.ph = ph; el.innerHTML = v; } }
+  if (tp.id === "jour") { const k = Math.floor(t / (tp.dur / 8)); $$(".jr").forEach(r => r.classList.toggle("on", k >= 7 || +r.dataset.i === k)); }
+}
+function tick(now){ const dt = Math.min(.25, (now - last) / 1000); last = now; const tp = T[i];
+  if (!paused) { t += dt; if (tp.kind === "x") { clock(tp); } else { animate(tp); }
+    const bar = $$(".seg")[i].querySelector("i"); bar.style.width = Math.min(100, t / tp.dur * 100) + "%";
+    if (t >= tp.dur && tp.kind === "c" && autoRun) { let n = i + 1; while (T[n % T.length].kind === "x") n++; go(n % T.length); } }
+  requestAnimationFrame(tick); }
+function pz(){ const el = $(".keys .pz"); el.textContent = paused ? "en pause · Espace reprend" : autoRun ? "auto" : "piloté"; }
+function nudge(){ root.classList.remove("idle"); clearTimeout(idleT); idleT = setTimeout(() => root.classList.add("idle"), 2500); }
+addEventListener("keydown", e => { nudge(); const k = e.key;
+  if (k === " ") { e.preventDefault(); autoRun = false; paused = !paused; pz(); }
+  else if (k === "ArrowRight") go(i + 1, true); else if (k === "ArrowLeft") go(i - 1, true);
+  else if (/^[0-9]$/.test(k)) { const n = k === "0" ? 9 : +k - 1; if (n < T.length) go(n, true); }
+  else if (k === "r" || k === "R") { autoRun = false; reveal(); pz(); }
+  else if (k === "a" || k === "A") { autoRun = !autoRun; paused = false; pz(); }
+  else if ((k === "f" || k === "F") && document.documentElement.requestFullscreen) { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } });
+addEventListener("mousemove", nudge);
+$$(".seg").forEach((s, k) => s.addEventListener("click", () => go(k, true)));
+const Q = new URLSearchParams(location.search); const T0 = +(Q.get("t") || 0);
+go(T0 < T.length ? T0 : 0); if (Q.has("t")) { autoRun = false; pz(); } if (Q.has("all")) { while ($(".temp.cur .exc:not(.on)")) reveal(); } nudge(); requestAnimationFrame(tick);
+</script>
+<!--notion-links:start-->
+<style>.nl{color:inherit;text-decoration:underline dotted;text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer}.nl::after{content:" \2197";font-size:.8em;opacity:.55}.nl:hover,.nl:focus-visible{text-decoration-style:solid;opacity:1;outline:none}.nl:hover::after{opacity:1}</style>
+<script>window.__NOTION_LINKS__ = [{"name": "Startups Pool", "url": "https://app.notion.com/p/67853899c6ff4e78aeb2f25b0875b601", "aliases": []}, {"name": "Zone Investment", "url": "https://app.notion.com/p/fe5715570ac747a4aa5452cc3cc9e628", "aliases": []}, {"name": "Zone Platform", "url": "https://app.notion.com/p/9c0c831726e34ff99de32607e779d2c3", "aliases": []}, {"name": "Founders", "url": "https://app.notion.com/p/13619a07ff444d05bbee168b31ff7260", "aliases": []}, {"name": "Memo", "url": "https://app.notion.com/p/96a2609ee4e44a01ae4841dd03672bc4", "aliases": []}, {"name": "Fundraise rounds", "url": "https://app.notion.com/p/2cb0fcf38494809793dfe911dbf79ead", "aliases": []}, {"name": "Our Terms", "url": "https://app.notion.com/p/2840fcf3849480218e57f942e78274e9", "aliases": []}, {"name": "CoInvest", "url": "https://app.notion.com/p/2e00fcf3849480298582c7bd72e3e332", "aliases": []}, {"name": "Valorisation", "url": "https://app.notion.com/p/2840fcf3849480d3b6eccb41715cbd71", "aliases": []}, {"name": "ACTIVATION ROADMAPS", "url": "https://app.notion.com/p/20f0fcf3849480cea08ac121ee8c6f9d", "aliases": ["Activation Roadmaps"]}, {"name": "Contracts", "url": "https://app.notion.com/p/2080fcf384948027bc4fdd3f1a11b5e3", "aliases": []}, {"name": "Zone - Communication", "url": "https://app.notion.com/p/1c70fcf3849480caa46bde43c221d665", "aliases": ["Zone · Communication"]}, {"name": "STOCKS", "url": "https://app.notion.com/p/20f0fcf38494809b881de5ea5c91bfaf", "aliases": []}, {"name": "Labels", "url": "https://app.notion.com/p/29ab6a35591e45f592eca77fd8b1b682", "aliases": []}, {"name": "Taskforce", "url": "https://app.notion.com/p/2fb0fcf3849480728cd6f141b07251d9", "aliases": ["TeamOwner"]}, {"name": "Programs", "url": "https://app.notion.com/p/42299f2803934484ac1abe3b193bc895", "aliases": ["Programmes"]}, {"name": "Mapverse", "url": "https://app.notion.com/p/c4c8efef870e43c298cbd6344b8fb739", "aliases": []}, {"name": "Scenari", "url": "https://app.notion.com/p/90a81b75c2dd461aafedc1860780b50a", "aliases": []}, {"name": "Protocols", "url": "https://app.notion.com/p/d44452661fb84329a45024735b5eed09", "aliases": []}, {"name": "Persona", "url": "https://app.notion.com/p/23e3aaea352c4dba824cedd4d95d2bb8", "aliases": ["Sendemo Persona Classification"]}, {"name": "Outcome", "url": "https://app.notion.com/p/15b0fcf3849480b4b1daed8687ca054b", "aliases": []}, {"name": "Pirate Metrics Framework", "url": "https://app.notion.com/p/023399460c1d4888bbe63a9c3a938dbf", "aliases": ["Data Driven Metrics Framework"]}, {"name": "Base Registry", "url": "https://app.notion.com/p/57ec93d750894e35a235cb2def898a9a", "aliases": []}, {"name": "Schema Contracts", "url": "https://app.notion.com/p/b402cf7695dc422ca847f61ef3a6f9cd", "aliases": []}, {"name": "Forms", "url": "https://app.notion.com/p/b292d77766c040a69baf24e4f6d62d75", "aliases": []}, {"name": "Field Contracts", "url": "https://app.notion.com/p/777bdb05d0a14871a67f14bde32f3464", "aliases": []}, {"name": "Operations", "url": "https://app.notion.com/p/06606f047537434f9b4e44f11b31f3b3", "aliases": []}, {"name": "Releases", "url": "https://app.notion.com/p/de91feac9f644bfca7b4bd6535c43170", "aliases": []}, {"name": "Incidents", "url": "https://app.notion.com/p/f505998cf2594842a412c806b08c6395", "aliases": []}, {"name": "Health Snapshots", "url": "https://app.notion.com/p/329ea747d48f4dd38512280f53886974", "aliases": []}, {"name": "Rôles", "url": "https://app.notion.com/p/7c954592eeb342618d408cb8e8de350b", "aliases": []}, {"name": "Alignements", "url": "https://app.notion.com/p/3d60fcf3849480b9b683fbc399b9bae7", "aliases": []}, {"name": "Pages", "url": "https://app.notion.com/p/1ad0fcf3849480219903ea0f2f8623e3", "aliases": ["Docs - lab", "Doc - lab", "Doc-lab", "Docs-lab"]}, {"name": "Compass", "url": "https://app.notion.com/p/6eec446fce1a40a1ab14efb34bad27e9", "aliases": []}, {"name": "Members", "url": "https://app.notion.com/p/550eb00f314f4f20a3ffd2cb9f5504de", "aliases": []}];
+(function(){
+  const T = window.__NOTION_LINKS__ || [];
+  if (!T.length || !document.body) return;
+  const url = new Map(); const names = [];
+  T.forEach(l => [l.name, ...(l.aliases || [])].forEach(n => { url.set(n, {u: l.url, k: l.name}); names.push(n); }));
+  names.sort((a, b) => b.length - a.length);
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const RX = new RegExp("(?<![\\p{L}\\p{N}_])(" + names.map(esc).join("|") + ")(?![\\p{L}\\p{N}_])(?!\\s+(?:Control\\s+Center|Operator))", "gu");
+  const SKIP = "a,button,[role=button],script,style,svg,textarea,input,select,option,label,title,code,pre,[data-nolink],.nl";
+  const SCOPE = ".scene,section,aside,dialog,[role=dialog],[data-scope],[aria-live],#panel,#detail,.panel,.detail,body";
+  function walk(root){
+    const seen = new Map();  // scope → names already linked in it (read from the DOM once per pass)
+    const has = (scope, k) => { let s = seen.get(scope);
+      if (!s){ s = new Set([...scope.querySelectorAll("a.nl")].filter(a => a.parentElement.closest(SCOPE) === scope).map(a => a.dataset.k)); seen.set(scope, s); }
+      return s.has(k); };
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n => {
+      const p = n.parentElement; if (!p || p.closest(SKIP)) return NodeFilter.FILTER_REJECT;
+      RX.lastIndex = 0; return RX.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP; }});
+    const nodes = []; while (tw.nextNode()) nodes.push(tw.currentNode);
+    nodes.forEach(n => {
+      const scope = n.parentElement.closest(SCOPE) || document.body;
+      const s = n.nodeValue; let last = 0, out = null; RX.lastIndex = 0; let m;
+      while ((m = RX.exec(s))){
+        const hit = url.get(m[1]); if (!hit || has(scope, hit.k)) continue;
+        seen.get(scope).add(hit.k);
+        out = out || document.createDocumentFragment();
+        out.append(s.slice(last, m.index));
+        const a = document.createElement("a"); a.className = "nl"; a.href = hit.u; a.target = "_blank"; a.rel = "noopener";
+        a.dataset.k = hit.k; a.title = "Ouvrir « " + hit.k + " » dans Notion"; a.textContent = m[1];
+        a.addEventListener("click", e => e.stopPropagation());
+        out.append(a); last = m.index + m[0].length;
+      }
+      if (out){ out.append(s.slice(last)); n.replaceWith(out); }
+    });
+  }
+  // Inside the Notion app (desktop/mobile), an https link opens the web browser first, which then
+  // hands over to the app. Rewrite Notion links to the notion:// scheme there so they open directly.
+  const UA = navigator.userAgent || "";
+  const IN_APP = /\bNotion\/\d/i.test(UA) || /Electron\//.test(UA);
+  const NRX = /^https:\/\/(?:app\.notion\.com|www\.notion\.so|notion\.so)\/(?:p\/)?([^?#]+)(.*)$/;
+  // DISABLED 2026-10-02: notion:// links are blocked inside Notion embeds (links stopped working in the app).
+  function toApp(root){
+    if (!IN_APP) return;
+    root.querySelectorAll('a[href*="notion.com/"],a[href*="notion.so/"]').forEach(a => {
+      const m = a.getAttribute("href").match(NRX); if (!m) return;
+      a.setAttribute("href", "notion://www.notion.so/" + m[1] + m[2]); a.removeAttribute("target");
+    });
+  }
+  let t = null;
+  const run = () => { t = null; obs.disconnect(); try { walk(document.body); } finally { obs.observe(document.body, {childList: true, subtree: true, characterData: true}); } };
+  const obs = new MutationObserver(() => { if (!t) t = setTimeout(run, 250); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else setTimeout(run, 0);
+})();
+</script>
+<!--notion-links:end-->
+</body>
+</html>

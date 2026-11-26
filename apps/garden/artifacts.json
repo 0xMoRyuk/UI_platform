@@ -208,8 +208,8 @@
       "id": "bee-network-journal",
       "domain": "puppy",
       "title": "Bee Network — le journal des mémos",
-      "description": "Sept familles et 52 types de mémo (modèle, propriétés obligatoires, startup requise), qualité du journal (sans startup, sans type, résumés), créations par mois et cycle Herald memo.updated. Relevé du 14/10, comptes seulement.",
-      "date": "2026-10-14",
+      "description": "Sept familles et 65 types de mémo dont 56 actifs (modèle, propriétés obligatoires, startup requise), qualité du journal (sans startup, sans type, résumés, fichiers), créations par mois et cycle. Relevé du 26/11, comptes seulement.",
+      "date": "2026-11-26",
       "source": "garden/assets/bee-network-journal.html",
       "file": "bee-network-journal.html",
       "generator": "Claude Code · scripts/bee-network-journal/build.mjs · relevé commun scripts/bee-network-releve",
@@ -235,7 +235,10 @@
       "source": "garden/assets/bee-network-one-more-thing.html",
       "file": "bee-network-one-more-thing.html",
       "generator": "Claude Code · scripts/bee-network-one-more-thing/ (build.py + page.tpl.html) · relevé commun scripts/bee-network-releve",
-      "sensitivity": "internal"
+      "sensitivity": "internal",
+      "audiences": [
+        "observe"
+      ]
     },
     {
       "id": "pages-navigation",
@@ -260,6 +263,34 @@
       "source": "garden/assets/fcc-intro-puppy.html",
       "file": "fcc-intro-puppy.html",
       "generator": "Claude Code · busta-garden, gabarit scripts/garden-kickoff/ ; relevé SQL Notion du 03/11/2026",
+      "sensitivity": "internal",
+      "audiences": [
+        "observe"
+      ]
+    },
+    {
+      "id": "op87-eli5-da-weekly",
+      "domain": "puppy",
+      "title": "ELI5 — Réponses des candidats dans le mémo · DA Weekly",
+      "description": "ELI5 de l'opération OP-87 pour tous les membres de Digital Africa (Collectif DA Weekly) : les réponses qualitatives des candidats passent de sept propriétés de Startups Pool au mémo Candidature. Cinq images : le problème, la cause, le changement, ce que vous faites, le calendrier. Agrégats seuls.",
+      "date": "2026-11-09",
+      "source": "garden/assets/op87-eli5-da-weekly.html",
+      "file": "op87-eli5-da-weekly.html",
+      "generator": "Claude Code · busta-garden, ELI5 adaptée aux règles garden ; source des chiffres : fiche OP-87",
+      "sensitivity": "internal",
+      "audiences": [
+        "observe"
+      ]
+    },
+    {
+      "id": "memo-encode-tv",
+      "domain": "puppy",
+      "title": "Ce qu'un mémo encode — lecture TV",
+      "description": "Un seul écran 16:9 (ou 16:10 avec ?deck=air), onze temps en boucle : l'anatomie d'un mémo, ce que le type impose, où le mémo remonte, le journal au 26/11, et les cinq exercices de l'atelier (M1 à M5) avec chrono et réponse révélée. Support de présentation ; relevé du 26/11, comptes seulement.",
+      "date": "2026-11-26",
+      "source": "garden/assets/memo-encode-tv.html",
+      "file": "memo-encode-tv.html",
+      "generator": "Claude Code · scripts/memo-encode-tv/build.mjs",
       "sensitivity": "internal",
       "audiences": [
         "observe"
