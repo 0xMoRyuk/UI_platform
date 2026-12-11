@@ -228,14 +228,14 @@
       "id": "bee-network-topologie",
       "domain": "puppy",
       "title": "Bee Network — topologie des bases",
-      "description": "53 bases autour de Startups Pool : rayon = distance en relations, angle = contexte de base, anneau = signature des 14 familles d'information, fils colorés par famille ; contextes et écarts du relevé. Relevé du 14/10, comptes seulement.",
-      "date": "2026-10-14",
+      "description": "64 bases autour de Startups Pool (relevé du 10/12/2026, passes A et C) : rayon = distance en relations, angle = contexte de base, anneau = signature des 14 familles d'information, fils colorés par famille ; contextes et écarts (24 garder · 9 investiguer · 19 pruned, 828 propriétés sous contrat, 124 relations vivantes).",
+      "date": "2026-12-11",
       "source": "garden/assets/bee-network-topologie.html",
       "file": "bee-network-topologie.html",
       "generator": "Claude Code · scripts/bee-network-topologie/build.mjs · relevé commun scripts/bee-network-releve",
       "sensitivity": "internal",
-      "bytes": 63012,
-      "sha256": "6606072f7a2e"
+      "bytes": 66540,
+      "sha256": "fc26aec3b444"
     },
     {
       "id": "bee-network-journal",
